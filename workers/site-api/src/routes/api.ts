@@ -10,11 +10,6 @@ const api = new Hono<{ Bindings: Env }>();
 api.use("/*", corsMiddleware);
 api.options("/*", preflight);
 
-api.get("/posts", async (c) => {
-  const posts = await getRecentPosts(c.env.DB);
-  return c.json(posts);
-});
-
 api.get("/diary", async (c) => {
   const posts = await getRecentPosts(c.env.DB);
   const origin = new URL(c.req.url).origin;

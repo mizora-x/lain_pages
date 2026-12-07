@@ -224,26 +224,6 @@ select:focus { border-color: var(--accent); }
 }
 .books .del button:hover { color: var(--accent); border-color: var(--accent); }
 
-.post { margin: 0 0 4rem; }
-.post header {
-	display: flex; justify-content: space-between; align-items: baseline;
-	margin-bottom: 0.5rem; font-size: 0.65rem; letter-spacing: 0.22em;
-	text-transform: uppercase; color: var(--muted);
-}
-.post header a { color: inherit; text-decoration: none; }
-.post h2 {
-	font-family: "Playfair Display", Georgia, serif; font-weight: 500;
-	font-style: italic; font-size: 1.6rem; margin: 0.25rem 0 1rem; line-height: 1.15;
-}
-.post .caption { margin: 1rem 0 0; white-space: pre-wrap; font-size: 0.95rem; }
-.carousel {
-	display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-	gap: 2px; background: var(--paper-2); -webkit-overflow-scrolling: touch;
-}
-.carousel img {
-	flex: 0 0 100%; scroll-snap-align: start; width: 100%;
-	max-height: 80vh; object-fit: contain; display: block;
-}
 .empty {
 	color: var(--muted); font-style: italic; font-family: "Playfair Display", Georgia, serif;
 	font-size: 1.05rem; padding: 2rem 0;

@@ -5,9 +5,10 @@ import {
   getPostDeletion,
   stageFailedPostCleanup,
 } from "../src/data/post-deletions";
-import { getPost, getRecentPosts } from "../src/data/posts";
+import { getRecentPosts } from "../src/data/posts";
 import app from "../src/index";
 import { deletePost, PostDeletionError } from "../src/services/delete-post";
+import { getPublishedPost } from "./published-post";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,7 +26,7 @@ async function seed() {
 }
 
 async function assertHidden() {
-  expect(await getPost(env.DB, 1)).toBeNull();
+  expect(await getPublishedPost(1)).toBeNull();
   expect((await getRecentPosts(env.DB)).map((post) => post.id)).toEqual([2]);
   expect(
     (await env.DB.prepare("SELECT * FROM post_images WHERE post_id = 1").all()).results,
@@ -55,7 +56,7 @@ it.each([
     postId: 1,
   });
   expect(remove).not.toHaveBeenCalled();
-  expect((await getPost(env.DB, 1))?.images).toHaveLength(2);
+  expect((await getPublishedPost(1))?.images).toHaveLength(2);
   expect(await getPendingPostDeletions(env.DB)).toEqual([]);
   for (const key of keys) expect(await env.BUCKET.head(key)).not.toBeNull();
 });
@@ -83,7 +84,7 @@ it("persists cleanup after a partial R2 failure and lets the admin retry after r
   const body = await admin.text();
   expect(body).toContain("削除を再試行");
   expect(body).toContain('action="/admin/posts/1/delete"');
-  expect(body).not.toContain('href="/post/1"');
+  expect(body).not.toContain("Delete #1?");
   const retry = await app.request(
     "/admin/posts/1/delete",
     { method: "POST", headers: { Origin: "http://localhost" } },

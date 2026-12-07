@@ -48,22 +48,6 @@ export const getRecentPosts = async (d1: D1Database, limit = 50): Promise<PostWi
   return mergeImages(allPosts, allImages);
 };
 
-export const getPost = async (d1: D1Database, id: number): Promise<PostWithImages | null> => {
-  const db = createDb(d1);
-  const [post] = await db
-    .select(publicPostFields)
-    .from(posts)
-    .where(and(eq(posts.id, id), eq(posts.publication_state, "published")))
-    .limit(1);
-  if (!post) return null;
-  const imgs = await db
-    .select()
-    .from(postImages)
-    .where(eq(postImages.post_id, id))
-    .orderBy(asc(postImages.sort_order));
-  return { ...post, images: imgs.map((r) => ({ key: r.r2_key, taken_at: r.taken_at })) };
-};
-
 export const isPublicPostImage = async (d1: D1Database, key: string): Promise<boolean> => {
   const rows = await createDb(d1)
     .select({ id: postImages.id })

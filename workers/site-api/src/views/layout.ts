@@ -3,10 +3,6 @@ import { PAGE_STYLES } from "./styles";
 
 export const layout = (opts: {
   title: string;
-  description?: string;
-  ogImage?: string;
-  ogUrl?: string;
-  noStore?: boolean;
   section?: string;
   issue?: string;
   body: ReturnType<typeof html>;
@@ -20,24 +16,7 @@ export const layout = (opts: {
 				<meta charset="UTF-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<title>${opts.title}</title>
-				${opts.description ? html`<meta name="description" content="${opts.description}" />` : ""}
-				<meta property="og:title" content="${opts.title}" />
-				${
-          opts.description
-            ? html`<meta
-							property="og:description"
-							content="${opts.description}"
-						/>`
-            : ""
-        }
-				${opts.ogImage ? html`<meta property="og:image" content="${opts.ogImage}" />` : ""}
-				${opts.ogUrl ? html`<meta property="og:url" content="${opts.ogUrl}" />` : ""}
-				<meta
-					property="og:type"
-					content="${opts.ogImage ? "article" : "website"}"
-				/>
-				<meta name="twitter:card" content="summary_large_image" />
-				${opts.noStore ? html`<meta name="robots" content="noindex" />` : ""}
+				<meta name="robots" content="noindex" />
 				<link rel="preconnect" href="https://fonts.googleapis.com" />
 				<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 				<link
@@ -52,7 +31,7 @@ export const layout = (opts: {
 				<div class="page">
 					<header class="masthead">
 						<h1>
-							<a href="/">PHOTO <em>diary</em></a>
+							<a href="/admin">PHOTO <em>diary</em></a>
 						</h1>
 						<div class="meta">
 							<b>${opts.issue ?? `Vol. ${year}`}</b><br />
@@ -66,7 +45,7 @@ export const layout = (opts: {
 					${opts.body}
 					<footer>
 						<span
-							><a href="/api/posts">JSON</a><span class="sep">·</span
+							><a href="https://mizora.dev/diary/">Site</a><span class="sep">·</span
 							><a href="/admin">Admin</a><span class="sep">·</span
 							><a href="/admin/books">Books</a></span
 						>

@@ -39,31 +39,14 @@ beforeAll(async () => {
 });
 
 describe("photo-diary read path", () => {
-  it("GET / lists posts in posted_on DESC order with image URLs", async () => {
-    const res = await SELF.fetch("http://example.com/");
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain("newer carousel post");
-    expect(body).toContain("old post");
-    expect(body.indexOf("newer carousel post")).toBeLessThan(body.indexOf("old post"));
-    expect(body).toContain("/images/posts/2/0-bbb.jpg");
-    expect(body).toContain("/images/posts/2/1-ccc.jpg");
+  it("GET / redirects to the diary on the static site", async () => {
+    const res = await SELF.fetch("http://example.com/", { redirect: "manual" });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://mizora.dev/diary/");
   });
 
-  it("GET /post/:id renders OGP tags with the first image as og:image", async () => {
-    const res = await SELF.fetch("http://example.com/post/2");
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('property="og:image"');
-    expect(body).toContain("/images/posts/2/0-bbb.jpg");
-    expect(body).toContain('property="og:url"');
-    expect(body).toContain('content="article"');
-    expect(body).toContain('name="twitter:card"');
-    expect(body).toContain("second title");
-  });
-
-  it("GET /post/:id returns 404 for unknown id", async () => {
-    const res = await SELF.fetch("http://example.com/post/999");
+  it.each(["/post/2", "/api/posts", "/api/blog"])("no longer serves %s", async (path) => {
+    const res = await SELF.fetch(`http://example.com${path}`);
     expect(res.status).toBe(404);
   });
 
@@ -95,24 +78,6 @@ describe("photo-diary read path", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     await res.arrayBuffer();
-  });
-
-  it("GET /api/posts merges images with key/taken_at into each post", async () => {
-    const res = await SELF.fetch("http://example.com/api/posts");
-    const posts = (await res.json()) as Array<{
-      id: number;
-      title: string;
-      caption: string;
-      images: Array<{ key: string; taken_at: string | null }>;
-    }>;
-    expect(posts).toHaveLength(2);
-    expect(posts.find((p) => p.id === 2)?.images.map((i) => i.key)).toEqual([
-      "posts/2/0-bbb.jpg",
-      "posts/2/1-ccc.jpg",
-    ]);
-    expect(posts.find((p) => p.id === 1)?.images).toEqual([
-      { key: "posts/1/0-aaa.jpg", taken_at: "2026-05-08T09:30:00.000Z" },
-    ]);
   });
 });
 
@@ -254,9 +219,8 @@ describe("photo-diary write path", () => {
       body: fd,
     });
     expect(res.status).toBe(200);
-    const data = (await res.json()) as { ok: boolean; id: number; url: string };
+    const data = (await res.json()) as { ok: boolean; id: number };
     expect(data.ok).toBe(true);
-    expect(data.url).toBe(`/post/${data.id}`);
 
     // /api/diary shows the new entry
     const entries = (await (await SELF.fetch("http://example.com/api/diary")).json()) as Array<{

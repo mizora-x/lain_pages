@@ -11,7 +11,6 @@ export const renderAdminPosts = (
   const total = posts.length;
   return layout({
     title: "admin — photo-diary",
-    noStore: true,
     section: "Editorial Desk",
     issue: `${total} ${total === 1 ? "Entry" : "Entries"}`,
     body: html`
@@ -60,9 +59,7 @@ export const renderAdminPosts = (
 										>
 										<span class="date">${p.posted_on}</span>
 										<span class="title"
-											><a href="/post/${p.id}"
-												>${p.title || p.caption || "(untitled)"}</a
-											></span
+											>${p.title || p.caption || "(untitled)"}</span
 										>
 										<span class="count"
 											>${p.images.length}
@@ -88,7 +85,6 @@ export const renderAdminPosts = (
 export const renderDeleteFailure = (id: number) =>
   layout({
     title: "削除を再試行",
-    noStore: true,
     body: html`<h1>削除を完了できませんでした</h1>
     <p>しばらくしてから、もう一度お試しください。</p>
     <form method="POST" action="/admin/posts/${id}/delete"><button type="submit">削除を再試行</button></form>
@@ -98,7 +94,6 @@ export const renderDeleteFailure = (id: number) =>
 export const renderNewPost = (today: string) => {
   return layout({
     title: "new entry — photo-diary",
-    noStore: true,
     section: "New Entry",
     issue: "Draft",
     body: html`

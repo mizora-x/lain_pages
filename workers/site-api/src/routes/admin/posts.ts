@@ -41,7 +41,7 @@ admin.post("/posts", async (c) => {
 
   try {
     const postId = await createPost(c.env, { title, caption, posted_on, images });
-    return c.json({ ok: true, id: postId, url: `/post/${postId}` });
+    return c.json({ ok: true, id: postId });
   } catch (error) {
     console.error(
       "Post creation failed",

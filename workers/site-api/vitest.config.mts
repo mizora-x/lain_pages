@@ -11,12 +11,8 @@ export default defineWorkersConfig({
 				wrangler: { configPath: './wrangler.jsonc' },
 				miniflare: {
 					d1Databases: { MIGRATION_TEST_DB: { id: 'migration-test-db' } },
-					// Deterministic microCMS credentials for blog proxy tests
-					// (overrides whatever is in .dev.vars).
 					bindings: {
 						TEST_MIGRATIONS: migrations,
-						MICROCMS_SERVICE_DOMAIN: 'test-service',
-						MICROCMS_API_KEY: 'test-key',
 						// Admin route tests exercise handlers, not Access; test/access.spec.ts
 						// covers the verification itself with an explicit env.
 						DEV_BYPASS_ACCESS: 'true',

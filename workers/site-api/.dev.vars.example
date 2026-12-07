@@ -1,7 +1,4 @@
-# Copy to .dev.vars for local development (wrangler dev / vitest).
-# Production values are set with `wrangler secret put <NAME>`.
-MICROCMS_SERVICE_DOMAIN=your-service-domain
-MICROCMS_API_KEY=your-read-only-api-key
+# Copy to .dev.vars for local development (wrangler dev).
 # wrangler dev does not pass through Cloudflare Access, so /admin is denied
 # locally unless this is set. Never set it as a production secret.
 DEV_BYPASS_ACCESS=true

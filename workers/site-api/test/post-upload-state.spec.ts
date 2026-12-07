@@ -1,9 +1,10 @@
 import { env } from "cloudflare:test";
 import { afterEach, expect, it, vi } from "vitest";
-import { getPost, getRecentPosts } from "../src/data/posts";
+import { getRecentPosts } from "../src/data/posts";
 import app from "../src/index";
 import { createPost, PostCreationError } from "../src/services/create-post";
 import { deletePost } from "../src/services/delete-post";
+import { getPublishedPost } from "./published-post";
 
 afterEach(() => vi.restoreAllMocks());
 const input = () => ({
@@ -45,11 +46,8 @@ it("records every key before uploading and exposes only a fully published post",
     expect(keys).toHaveLength(2);
     expect(await env.BUCKET.head(keys[0])).not.toBeNull();
     expect(await getRecentPosts(env.DB)).toEqual([]);
-    for (const url of ["/api/posts", "/api/diary"]) {
-      expect(await (await app.request(url, {}, env)).json()).toEqual([]);
-    }
-    expect(await getPost(env.DB, row.id)).toBeNull();
-    expect((await app.request(`/post/${row.id}`, {}, env)).status).toBe(404);
+    expect(await (await app.request("/api/diary", {}, env)).json()).toEqual([]);
+    expect(await getPublishedPost(row.id)).toBeNull();
     expect((await app.request(`/images/${keys[0]}`, {}, env)).status).toBe(404);
     const admin = await app.request("/admin", {}, env);
     expect(await admin.text()).toContain("pending upload");
@@ -58,10 +56,10 @@ it("records every key before uploading and exposes only a fully published post",
     await creation;
   }
   const id = await creation;
-  const post = await getPost(env.DB, id);
+  const post = await getPublishedPost(id);
   if (!post) throw new Error("Expected published post");
   expect(post?.images).toHaveLength(2);
-  expect(await (await app.request("/api/posts", {}, env)).json()).toEqual([post]);
+  expect(await (await app.request("/api/diary", {}, env)).json()).toHaveLength(1);
   expect(Object.keys(post).sort()).toEqual(
     ["id", "title", "caption", "posted_on", "created_at", "images"].sort(),
   );
@@ -130,7 +128,7 @@ it("recovers the initial insert ID after a lost response and cleans the pending 
 it("keeps a successfully published post when the publication response is lost", async () => {
   loseReturningResponse('update "posts" set "publication_state"');
   const id = await createPost(env, input());
-  const post = await getPost(env.DB, id);
+  const post = await getPublishedPost(id);
   if (!post) throw new Error("Expected published post");
   expect(post?.images).toHaveLength(2);
   for (const image of post.images) expect(await env.BUCKET.head(image.key)).not.toBeNull();

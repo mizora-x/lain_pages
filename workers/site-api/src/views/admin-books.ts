@@ -6,7 +6,6 @@ import { layout } from "./layout";
 export const renderAdminBooks = (books: Book[]) => {
   return layout({
     title: "books admin — photo-diary",
-    noStore: true,
     section: "Reading Log",
     issue: `${books.length} Books`,
     body: html`
@@ -59,7 +58,6 @@ export const renderAdminBooks = (books: Book[]) => {
 export const renderNewBook = () => {
   return layout({
     title: "new book — photo-diary",
-    noStore: true,
     section: "New Book",
     issue: "Draft",
     body: html`
@@ -73,7 +71,6 @@ export const renderEditBook = (book: Book) => {
   const id = book.id;
   return layout({
     title: `edit — ${book.title}`,
-    noStore: true,
     section: "Edit Book",
     issue: `#${book.id}`,
     body: html`

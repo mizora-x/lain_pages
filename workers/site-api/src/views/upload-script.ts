@@ -134,7 +134,7 @@ import exifr from "https://esm.sh/exifr@7";
 			if (!res.ok) { setProgress(0, "upload failed: " + res.status); btn.disabled = false; return; }
 			setProgress(100, "done");
 			const data = await res.json();
-			window.location = data.url || "/admin";
+			window.location = "/admin";
 		} catch (err) {
 			setProgress(0, "error: " + ((err && err.message) || err));
 			btn.disabled = false;
