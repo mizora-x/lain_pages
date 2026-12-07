@@ -250,6 +250,7 @@ describe("photo-diary write path", () => {
 
     const res = await SELF.fetch("http://example.com/admin/posts", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(200);
@@ -301,6 +302,7 @@ describe("photo-diary write path", () => {
     fd.append("posted_on", "2026-05-12");
     const res = await SELF.fetch("http://example.com/admin/posts", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(400);
@@ -314,7 +316,11 @@ describe("photo-diary write path", () => {
     fd.append("images", new Blob([JPEG_BYTES], { type: "image/jpeg" }), "x.jpg");
     fd.append("taken_at", "");
     const created = (await (
-      await SELF.fetch("http://example.com/admin/posts", { method: "POST", body: fd })
+      await SELF.fetch("http://example.com/admin/posts", {
+        method: "POST",
+        headers: { Origin: "http://example.com" },
+        body: fd,
+      })
     ).json()) as { id: number };
 
     const before = await env.BUCKET.list({ prefix: `posts/${created.id}/` });
@@ -322,6 +328,7 @@ describe("photo-diary write path", () => {
 
     const res = await SELF.fetch(`http://example.com/admin/posts/${created.id}`, {
       method: "DELETE",
+      headers: { Origin: "http://example.com" },
     });
     expect(res.status).toBe(200);
 
@@ -340,11 +347,16 @@ describe("photo-diary write path", () => {
     fd.append("images", new Blob([JPEG_BYTES], { type: "image/jpeg" }), "y.jpg");
     fd.append("taken_at", "");
     const created = (await (
-      await SELF.fetch("http://example.com/admin/posts", { method: "POST", body: fd })
+      await SELF.fetch("http://example.com/admin/posts", {
+        method: "POST",
+        headers: { Origin: "http://example.com" },
+        body: fd,
+      })
     ).json()) as { id: number };
 
     const res = await SELF.fetch(`http://example.com/admin/posts/${created.id}/delete`, {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       redirect: "manual",
     });
     expect(res.status).toBe(302);
@@ -357,6 +369,7 @@ describe("photo-diary write path", () => {
   it("DELETE /admin/posts/:id returns 404 for unknown id", async () => {
     const res = await SELF.fetch("http://example.com/admin/posts/9999", {
       method: "DELETE",
+      headers: { Origin: "http://example.com" },
     });
     expect(res.status).toBe(404);
   });

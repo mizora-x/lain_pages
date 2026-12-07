@@ -22,6 +22,13 @@
 	"routes": [
 		{ "pattern": "api.mizora.dev", "custom_domain": true }
 	],
+	// Public identifiers of the Access application that protects /admin*
+	// (both appear in the Access login redirect). The Worker re-verifies the
+	// Access JWT against them and denies /admin when they are missing.
+	"vars": {
+		"ACCESS_TEAM_DOMAIN": "https://lainss.cloudflareaccess.com",
+		"ACCESS_AUD": "330c50f50e0f7e5feabdee1adfd562ed691f9a9834c847c9edb6e2aa8550904b"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",

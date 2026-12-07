@@ -133,7 +133,11 @@ it("persists failed upload cleanup and retries it through the admin after R2 rec
   );
   const admin = await app.request("/admin", {}, env);
   expect(await admin.text()).toContain(`action="/admin/posts/${error.postId}/delete"`);
-  const retry = await app.request(`/admin/posts/${error.postId}/delete`, { method: "POST" }, env);
+  const retry = await app.request(
+    `/admin/posts/${error.postId}/delete`,
+    { method: "POST", headers: { Origin: "http://localhost" } },
+    env,
+  );
   expect(retry.status).toBe(302);
   await assertEmpty();
 });
@@ -245,7 +249,11 @@ it("returns a generic 500 response and logs cleanup context without exposing for
   form.append("title", data.title);
   form.append("caption", data.caption);
   form.append("images", data.images[0].file);
-  const response = await app.request("/admin/posts", { method: "POST", body: form }, env);
+  const response = await app.request(
+    "/admin/posts",
+    { method: "POST", headers: { Origin: "http://localhost" }, body: form },
+    env,
+  );
   expect(response.status).toBe(500);
   expect(await response.json()).toEqual({ error: "Failed to save post" });
   expect(log).toHaveBeenCalledWith("Post creation failed", {

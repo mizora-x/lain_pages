@@ -2,3 +2,6 @@
 # Production values are set with `wrangler secret put <NAME>`.
 MICROCMS_SERVICE_DOMAIN=your-service-domain
 MICROCMS_API_KEY=your-read-only-api-key
+# wrangler dev does not pass through Cloudflare Access, so /admin is denied
+# locally unless this is set. Never set it as a production secret.
+DEV_BYPASS_ACCESS=true

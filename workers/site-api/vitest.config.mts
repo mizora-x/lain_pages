@@ -17,6 +17,9 @@ export default defineWorkersConfig({
 						TEST_MIGRATIONS: migrations,
 						MICROCMS_SERVICE_DOMAIN: 'test-service',
 						MICROCMS_API_KEY: 'test-key',
+						// Admin route tests exercise handlers, not Access; test/access.spec.ts
+						// covers the verification itself with an explicit env.
+						DEV_BYPASS_ACCESS: 'true',
 					},
 				},
 			},

@@ -4,4 +4,6 @@
 interface Env {
   MICROCMS_SERVICE_DOMAIN: string;
   MICROCMS_API_KEY: string;
+  // Local-only escape hatch for /admin (see .dev.vars.example). Never set in production.
+  DEV_BYPASS_ACCESS?: string;
 }

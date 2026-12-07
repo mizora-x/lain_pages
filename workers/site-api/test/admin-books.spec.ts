@@ -40,6 +40,7 @@ describe("admin books pages", () => {
     fd.append("rating", "");
     const res = await SELF.fetch("http://example.com/admin/books", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
       redirect: "manual",
     });
@@ -57,6 +58,7 @@ describe("admin books pages", () => {
     fd.append("title", "   ");
     const res = await SELF.fetch("http://example.com/admin/books", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(400);
@@ -90,6 +92,7 @@ describe("admin books pages", () => {
     fd.append("finished_on", "2026-08-01");
     const res = await SELF.fetch("http://example.com/admin/books/3", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
       redirect: "manual",
     });
@@ -106,6 +109,7 @@ describe("admin books pages", () => {
     fd.append("title", "x");
     const res = await SELF.fetch("http://example.com/admin/books/9999", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(404);
@@ -120,6 +124,7 @@ describe("admin books pages", () => {
     fd.append("status", "reading");
     const res = await SELF.fetch("http://example.com/admin/books/5/status", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
       redirect: "manual",
     });
@@ -141,6 +146,7 @@ describe("admin books pages", () => {
     fd.append("status", "not-a-real-status");
     const res = await SELF.fetch("http://example.com/admin/books/6/status", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(400);
@@ -151,6 +157,7 @@ describe("admin books pages", () => {
     fd.append("status", "done");
     const res = await SELF.fetch("http://example.com/admin/books/9999/status", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       body: fd,
     });
     expect(res.status).toBe(404);
@@ -162,6 +169,7 @@ describe("admin books pages", () => {
     ).run();
     const res = await SELF.fetch("http://example.com/admin/books/4/delete", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
       redirect: "manual",
     });
     expect(res.status).toBe(302);
@@ -174,6 +182,7 @@ describe("admin books pages", () => {
   it("POST /admin/books/:id/delete returns 404 for an unknown id", async () => {
     const res = await SELF.fetch("http://example.com/admin/books/9999/delete", {
       method: "POST",
+      headers: { Origin: "http://example.com" },
     });
     expect(res.status).toBe(404);
   });

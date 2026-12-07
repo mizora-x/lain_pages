@@ -68,7 +68,11 @@ it("persists cleanup after a partial R2 failure and lets the admin retry after r
     throw new Error("partial R2 failure");
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const response = await app.request("/admin/posts/1", { method: "DELETE" }, env);
+  const response = await app.request(
+    "/admin/posts/1",
+    { method: "DELETE", headers: { Origin: "http://localhost" } },
+    env,
+  );
   expect(response.status).toBe(500);
   await assertHidden();
   expect(JSON.parse((await getPostDeletion(env.DB, 1))?.image_keys ?? "null")).toEqual(keys);
@@ -80,7 +84,11 @@ it("persists cleanup after a partial R2 failure and lets the admin retry after r
   expect(body).toContain("削除を再試行");
   expect(body).toContain('action="/admin/posts/1/delete"');
   expect(body).not.toContain('href="/post/1"');
-  const retry = await app.request("/admin/posts/1/delete", { method: "POST" }, env);
+  const retry = await app.request(
+    "/admin/posts/1/delete",
+    { method: "POST", headers: { Origin: "http://localhost" } },
+    env,
+  );
   expect(retry.status).toBe(302);
   expect(retry.headers.get("location")).toBe("/admin");
   await assertComplete();
@@ -133,7 +141,11 @@ it("renders a retry form when an HTML deletion request fails", async () => {
   await seed();
   vi.spyOn(env.BUCKET, "delete").mockRejectedValueOnce(new Error("storage unavailable"));
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  const response = await app.request("/admin/posts/1/delete", { method: "POST" }, env);
+  const response = await app.request(
+    "/admin/posts/1/delete",
+    { method: "POST", headers: { Origin: "http://localhost" } },
+    env,
+  );
   expect(response.status).toBe(500);
   expect(response.headers.get("cache-control")).toBe("no-store");
   const body = await response.text();

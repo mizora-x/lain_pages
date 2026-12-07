@@ -142,4 +142,4 @@ Hono-based Cloudflare Worker deployed to `api.mizora.dev`. Uses **Drizzle ORM** 
 - Images are unoptimized for static export compatibility
 - Trailing slashes enabled for static hosting
 - Audio files and assets stored in `public/` directory
-- Worker dev server (`wrangler dev`) does not enforce Cloudflare Access — admin routes are open locally
+- `/admin*` re-verifies the Cloudflare Access JWT in the Worker (`src/access.ts`, fail-closed) and applies `csrf()`. `wrangler dev` has no Access JWT, so set `DEV_BYPASS_ACCESS=true` in `.dev.vars` to use admin locally

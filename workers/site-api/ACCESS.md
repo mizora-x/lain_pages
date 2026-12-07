@@ -2,7 +2,7 @@
 
 `/admin*` 配下(投稿フォーム・投稿一覧・作成/削除エンドポイント)を、Cloudflare Zero Trust の Access Application でロックする手順。`/`、`/post/:id`、`/images/:key`、`/api/posts` は **完全公開** のまま。
 
-Worker のコードには **一切認証ロジックを書かない**。Cloudflare のエッジで JWT 検証されてから Worker に届く。
+Cloudflare のエッジで JWT 検証されてから Worker に届く。加えて Worker 側でも `src/access.ts` が同じ JWT (`Cf-Access-Jwt-Assertion`) を再検証し、Access 設定が漏れていても `/admin*` を拒否する(fail-closed)。
 
 ## 前提
 
@@ -91,24 +91,19 @@ curl -sS https://photo-diary.<account>.workers.dev/api/posts | head -c 200
 
 ## ローカル開発 (`wrangler dev`) との関係
 
-`wrangler dev` で起動するローカルサーバーは **Cloudflare のエッジを通らない** ので、Access は **効かない**。`/admin/new` も `/admin/posts` POST も認証なしで叩ける。これは意図通り(開発しやすさ優先)。
+`wrangler dev` は Cloudflare のエッジを通らないので Access の JWT が付かず、Worker 側の検証で `/admin*` は 403 になる。ローカルで管理画面を使うときは `.dev.vars` に `DEV_BYPASS_ACCESS=true` を書く(`.dev.vars.example` 参照)。この値を本番の secret / vars に入れてはいけない。
 
-「本番でだけロックされる」という挙動を承知の上で使う。
+## Worker 側の検証 (`src/access.ts`)
 
-## エッジから何が渡ってくるか(任意)
+`/admin*` の全リクエストに対して:
 
-Access を通過したリクエストには以下のヘッダーが付く:
+1. `DEV_BYPASS_ACCESS === "true"` ならスキップ(ローカル専用)
+2. `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` が未設定なら 403(設定漏れで素通しにならない)
+3. `Cf-Access-Jwt-Assertion` を `${ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs` の公開鍵で RS256 検証し、`iss` = team domain・`aud` = Application Audience (AUD) Tag を確認。失敗は 403
 
-- `Cf-Access-Authenticated-User-Email` — 認証済みユーザーのメール
-- `Cf-Access-Jwt-Assertion` — エッジが署名したJWT(検証可能)
+`ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` は公開値(Access のログインリダイレクト URL にも出る)なので `wrangler.jsonc` の `vars` に置いている。Access Application を作り直すと AUD が変わるので、Zero Trust ダッシュボードの Application → Overview → **Application Audience (AUD) Tag** と合わせて更新する。
 
-Worker 側で「念のため」これらをチェックするのは可能だが、本リポでは**書かない**方針:
-
-- ヘッダーは Cloudflare のエッジでしか付かない → workers.dev / 独自ドメイン経由でない限り届かない
-- bypass するには Access Service Token を発行するなど Cloudflare 側操作が必要
-- 「コードで守る」より「Application の path を `admin*` に正しく合わせる」のが本質
-
-将来「もっと厳密にしたい」と感じたら、`hono/jwt` で `Cf-Access-Jwt-Assertion` を team の公開鍵(`https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`)で検証する middleware を `/admin` に挟む形になる。今は不要。
+さらに `/admin*` の POST/DELETE には Hono の `csrf()` を掛けており、同一オリジン以外からのフォーム送信は 403 になる。
 
 ## よくある詰まりどころ
 
@@ -116,7 +111,8 @@ Worker 側で「念のため」これらをチェックするのは可能だが�
 |---|---|
 | `/admin` を踏んでも素通しで投稿できてしまう | Application の domain/path のミス。`*` を忘れたか、host名が違う |
 | 別の Cloudflare アカウントに作ってしまった | Zero Trust は アカウント単位。Worker と同じアカウントで作る |
-| ローカル `wrangler dev` でも認証画面が出ない | これは正常。エッジを通らないので Access は作用しない |
+| ローカル `wrangler dev` で `/admin` が 403 | `.dev.vars` に `DEV_BYPASS_ACCESS=true` が無い |
+| 本番で Access ログイン後も `/admin` が 403 | `wrangler.jsonc` の `ACCESS_AUD` / `ACCESS_TEAM_DOMAIN` が Application と一致していない |
 | メールに PIN が届かない | スパムフォルダ確認。SPF/受信ルールに引っかかっていないか |
 | `Cf-Access-Authenticated-User-Email` が Worker に届かない | 本番URLで叩いてない、または Application が無効化されている |
 
