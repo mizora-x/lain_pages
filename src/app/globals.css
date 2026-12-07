@@ -4,9 +4,6 @@
 
 @theme {
   --font-*: initial;
-  --font-Love-letter: var(--font-love-letter);
-  --font-Kaisei-decol: var(--font-kaisei-decol);
-  --font-Reggae-one: var(--font-reggae-one);
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -65,20 +62,9 @@
   }
 }
 
-@utility text-balance {
-  text-wrap: balance;
-}
-
 @layer utilities {
   body {
-    font-family: var(--font-love-letter), Arial, Helvetica, sans-serif;
-    background-image: url('/images/stars_bg.png');
-    background-repeat: repeat;
-  }
-
-  /* Japanese font support for anime/games section */
-  .japanese-text {
-    font-family: var(--font-kaisei-decol), var(--font-reggae-one), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Meiryo", "MS Gothic", sans-serif;
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   }
 
   body::-webkit-scrollbar {
@@ -151,25 +137,4 @@
   }
 }
 
-#bg {
-  z-index: -999;
-  background-size: cover;
-  image-rendering: pixelated;
-  background-color: #000000;
-  width: 100%;
-  position: absolute;
-}
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-.animate-blink {
-  animation: blink 1s step-start infinite;
-}

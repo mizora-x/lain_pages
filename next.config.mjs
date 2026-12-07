@@ -7,7 +7,6 @@ const nextConfig = {
     output: "export",
     trailingSlash: true,
     env: {
-        NEXT_PUBLIC_BASE_PATH: '',
         NEXT_PUBLIC_DIARY_API: process.env.NEXT_PUBLIC_DIARY_API ?? 'https://api.mizora.dev',
     },
 };

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, DotGothic16, Kaisei_Decol, Reggae_One } from "next/font/google";
+import { DotGothic16 } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -12,34 +12,6 @@ const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
-});
-
-const loveLetter = localFont({
-  src: "./fonts/LoveLetter.woff",
-  variable: "--font-love-letter",
-  weight: "400",
-  display: "swap",
-});
-
-const kaiseiDecol = Kaisei_Decol({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-kaisei-decol",
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
-
-const reggaeOne = Reggae_One({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-reggae-one",
-  weight: "400",
-  display: "swap",
-});
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-caveat",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
 });
 
 const dotGothic16 = DotGothic16({
@@ -60,9 +32,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ja">
       <body
-        className={`${loveLetter.variable} ${geistMono.variable} ${geistSans.variable} ${kaiseiDecol.variable} ${reggaeOne.variable} ${caveat.variable} ${dotGothic16.variable} antialiased`}
+        className={`${geistMono.variable} ${geistSans.variable} ${dotGothic16.variable} antialiased`}
       >
         {children}
       </body>

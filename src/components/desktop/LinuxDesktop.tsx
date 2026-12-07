@@ -65,11 +65,7 @@ export function LinuxDesktop() {
     <div className="lx-page lx-wired lx-home" lang="ja">
       <div className="lx-desktop" ref={desktop}>
         <div className="lx-wired-scenery" aria-hidden="true">
-          <img
-            className="lx-wired-wallpaper"
-            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/wired-sky-v2.webp`}
-            alt=""
-          />
+          <img className="lx-wired-wallpaper" src="/assets/wired-sky-v2.webp" alt="" />
           <span className="lx-wired-label">WIRED / 接続中</span>
           <span className="lx-wired-shadow" />
         </div>

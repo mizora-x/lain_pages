@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 
-for (const route of ["", "reading/", "diary/", "tropical/"]) {
+for (const route of ["", "reading/", "diary/"]) {
   const html = await readFile(`out/${route}index.html`, "utf8");
   assert(html.includes("/_next/static/"), `${route || "/"}: missing static scripts`);
   for (const match of html.matchAll(/(?:src|href)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
@@ -11,7 +11,7 @@ for (const route of ["", "reading/", "diary/", "tropical/"]) {
     await access(`out${url}`);
   }
 }
-for (const asset of ["assets/tropical/fix.webp", "assets/wired-sky-v2.webp", "diary/cork.jpg"]) {
+for (const asset of ["assets/wired-sky-v2.webp", "diary/cork.jpg", "music/rain.mp3"]) {
   await access(`out/${asset}`);
 }
 // Next's internal build output belongs in .next/, never in the deployed out/.

@@ -135,12 +135,7 @@ export function DesktopAudio() {
         </div>
       )}
       {/* biome-ignore lint/a11y/useMediaCaption: Ambient rain only, no speech; the controls identify the sound. */}
-      <audio
-        ref={rain}
-        loop
-        preload="none"
-        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/music/rain.mp3`}
-      />
+      <audio ref={rain} loop preload="none" src="/music/rain.mp3" />
     </div>
   );
 }
