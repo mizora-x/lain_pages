@@ -1,86 +1,116 @@
-# 開発・自動検証
+# 開発・運用手順
 
-依存復元とスクリプト実行にはBun 1.4.2を使用する。Next.jsや検証ツール向けにNode.js 22も用意する。
-ルートのロックファイルはテキスト形式の `bun.lock`（Bun 1.4.2で生成）。Bun 1.2系では読めない形式なので、CI（`ci.yml`）とCloudflare Pages（環境変数 `BUN_VERSION`）のBunバージョンを必ず揃えて更新する。
-`workers/site-api` は従来どおりバイナリ形式の `bun.lockb`。
+## 環境
 
-Dependabotは `bun` エコシステムでルートの `bun.lock` を更新する。`package-lock.json` は不要になったため削除した。
+- Bun 1.4.2（ルートの `bun.lock` はテキスト形式で、1.2 系では読めない）
+- Node.js 22
 
-## 初回準備
+Bun を更新するときは、CI（`.github/workflows/ci.yml`）と Cloudflare Pages の環境変数 `BUN_VERSION` を必ず揃える。ローカルの `bun` が別バージョンなら `npx bun@1.4.2 install` で代用できる。古い Bun で `bun install` すると `bun.lockb` が生成されるので、コミットしない。
+
+`workers/site-api` はバイナリ形式の `bun.lockb` を使い、Dependabot の対象外になっている（ルートの `bun.lock` だけを `bun` エコシステムで更新する）。
 
 ```sh
 bun install --frozen-lockfile
-cd workers/site-api
-bun install --frozen-lockfile
-cd ../..
+(cd workers/site-api && bun install --frozen-lockfile)
 ```
 
-## 手元でのチェック
+## 手元のチェック
 
 ```sh
-bun run check
-bun run typecheck
-bun run check:worker
-bun run build
-bun run check:export
+bun run check          # Biome（フロント・共有型・スクリプト・Worker）
+bun run typecheck      # フロントの型
+bun run check:worker   # Worker 本体とテストの型 + Vitest
+bun run build          # 静的書き出し → out/
+bun run check:export   # out/ の資材パスと、Next の中間生成物が混ざっていないことを確認
+bun run format         # 整形（生成された Worker 型定義と CSS は対象外）
 ```
 
-ビルドスクリプトはWindowsでも同じコマンドで動く。ビルド確認はCIではPR時のみ実行する。
+ビルド中の Google Fonts 取得は時々タイムアウトする。`scripts/build-network.mjs` がホストごとの同時接続数を絞っているが、それでも失敗したら再実行する。
 
-`bun run format` はフロント・共有型・検証スクリプト・Workerソース/テストを整形する。
-生成されたWorker型定義は対象外。CSSは現在のBiome設定の対象外であり、CSS整形は次のリファクタリングで別途導入する。
+## CI とデプロイ
 
-## CIとデプロイ
+`ci.yml` は `main` への push と全 PR で次を実行する。秘密情報は不要。
 
-`.github/workflows/ci.yml` はmainへのpushと全PRで以下を実行する。外部サービスの秘密情報は不要。
+- Code and types: `bun run check` と `bun run typecheck`
+- Build（PR のみ）: `bun run build && bun run check:export`
+- Worker types and tests: Worker の型チェックと Vitest
 
-- Code and types: コードチェックとフロント型チェック。
-- Build（PR時のみ）: 通常版の静的ビルドと、主要ページのNext.js資材のパス・出力ファイルの存在確認。
-- Worker types and tests: Worker本体とテストの型チェック、Vitestの非watch実行。
+デプロイは CI と独立していて、Cloudflare Pages（フロント）と Workers Builds（Worker `site-api`）が GitHub 連携で `main` への push ごとに自動実行する。`workers/site-api` の `bun run deploy` は緊急用。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
 
-静的出力チェックはブラウザE2Eや全リンク検査の代替ではない。CMS未設定時のビルドを確認するもので、実CMSの内容は検証しない。
+## Worker のローカル開発
 
-CloudflareのGitHub連携による自動デプロイとは独立したCI。push時に重複するビルドは行わない。GitHub Pages用ワークフロー・コマンド・サブパス設定は削除した。
-マージを必ずブロックしたい場合は、GitHubのrulesetで上記CIを必須チェックに指定する必要がある（今回リポジトリ設定は変更しない）。
+`workers/site-api` で作業する。
 
-## Worker名
+```sh
+cp .dev.vars.example .dev.vars   # DEV_BYPASS_ACCESS=true が入っている
+bun run db:migrate:local
+bun run dev                       # http://localhost:8787
+```
 
-`wrangler.jsonc` のnameは指定に合わせて `site-api` に変更した。D1/R2の既存バインディング・リソース名・カスタムドメイン設定は継続する。
-これはCloudflare上の既存Workerをその場で改名する操作ではない。次回のデプロイは新しいWorker名を対象とするため、既存の `api.mizora.dev` の割り当て移行を確認すること。今回はデプロイしていない。
+`wrangler dev` は Cloudflare Access を通らないので、`DEV_BYPASS_ACCESS=true` がないと `/admin` は 403 になる。この値を本番の secret や vars に入れてはいけない。
 
-## 今回の検証結果（2026-09-13）
+`wrangler.jsonc` を変えたら `bun run cf-typegen` で `worker-configuration.d.ts` を作り直す（`.dev.vars` は読まないようにしてある）。
 
-- コードチェック: 99ファイル成功。
-- フロント、Worker本体、Workerテストの型チェック: 成功。
-- Bun 1.4.2でルートとWorkerの `bun install --frozen-lockfile` が成功。
-- Bun経由でコードチェック99ファイル、フロントとWorker本体・テストの型チェック、7ファイル・63テストが成功。
-- WorkerテストのローカルRuntimeは設定の互換日付 `2026-05-03` をサポートせず、`2026-03-10` にフォールバックする警告がある。本番と同じ互換日付での保証には、テストRuntimeの更新が必要。
-- 通常版のビルド・静的出力チェックが成功。GitHub Pages向けの検証は廃止した。
-- 新しいCIのGitHub上での実行は未実施。
+フロントの `/diary` は開発時に `src/data/diary.ts` のモックを使い、`/reading` は開発時も `NEXT_PUBLIC_DIARY_API`（既定 `https://api.mizora.dev`）を読む。
 
-Google Fontsの単体取得は成功する一方、ビルド中に接続タイムアウトが再現した。HTTPSのホストごとの同時接続を6本に制限した試行ではビルドが成功したため、`scripts/build-network.mjs` をビルド時のみ読み込む。接続数が影響している可能性はあるが、ネットワーク側の根本原因までは特定していない。フォント・依存バージョンは変更していない。外部取得自体は継続するため、オフラインビルドへの対応ではない。
+## D1 マイグレーション
 
-## ローカル検証データの提案（未導入）
+DB 構造は `workers/site-api/migrations/*.sql` が正で、`src/schema.ts`（Drizzle）はそれに合わせる。変更時は SQL・Drizzle 定義・制約テストを同じ変更に含める。適用済みの migration は書き換えず、追加で直す。
 
-### 推奨: 固定fixture + MSW + WranglerローカルDB
+| ファイル | 内容 |
+| --- | --- |
+| `0000_create_posts.sql` | 写真テーブル・外部キー・インデックス |
+| `0001_add_books.sql` | 読書テーブル |
+| `0002_seed_books.sql` / `0003_set_cover_urls.sql` | 過去の読書データ移入（履歴として保持） |
+| `0004_add_face_out.sql` / `0007_drop_face_out.sql` | 未使用列の追加と削除 |
+| `0005_add_post_deletions.sql` | 削除中の画像キーを保持する記録 |
+| `0006_add_post_upload_state.sql` | 公開状態・アップロード識別子・保存予定キー |
 
-1. 画面単体の調整: MSWで `/api/books` と `/api/diary` を置き換える。通常・空・長文・画像なし・500エラー・遅延を切り替える。アプリ本体のfetch経路を使えるため、画面内にモック分岐を増やさずに済む。
-2. 登録・更新・削除の確認: `wrangler dev` のローカルD1/R2を使う。共有の固定データをseedし、実際の保存処理を通す。DB操作では `--local` を明示し、本番へ接続しない。
-3. 自動テスト: 既存のVitest/Cloudflare統合を維持する。fixtureの値は共用しつつ、DB初期化はmigration統一の改修と合わせる。
+テストは `vitest.config.mts` の `readD1Migrations()` と `test/setup.ts` の `applyD1Migrations()` で同じ SQL を適用し、データだけ空にしてから各テストが投入する。検証データは migration に入れず、`seed-dev.sql`（写真用、R2 オブジェクトは別途必要）などに分ける。
 
-このユーザー環境ではスマホのLANアクセスも重要。MSWのブラウザ版はService Workerを使うため、PCのlocalhostでは使えても `http://192.168.x.x` では利用条件を満たさない。スマホのHTTPプレビューはローカルAPIをPC側で動かして同一オリジンへプロキシする構成を推奨し、MSWを使いたい場合は端末が信頼するHTTPS環境を別途整える。
+ローカル DB を作り直す（保存データを捨ててよい場合だけ）:
 
-fixtureは `shared/fixtures/` に置き、`satisfies Book[]` 等で共有型との整合を確認する案がよい。画像もローカル固定素材にすると外部画像サイトの状態に左右されない。
-ランダム大量データが必要になった場合のみFakerを追加し、seed・基準日時・バージョンを固定する。通常の見た目確認は手書きの代表例の方が安定する。
+```sh
+bunx wrangler d1 execute DB --local --file=reset-dev.sql
+bun run db:migrate:local
+```
 
-想定する起動モード（今後追加する案であり、現時点のコマンドではない）:
-- mock: 固定シナリオでUIを確認。
-- local: ローカルAPI/DBと連携し、スマホからも確認。
-- live: 明示的に実APIの公開データを参照。開発環境だからという理由で自動選択しない。
+### 既存 DB に適用するとき
 
-MSWやFakerは今回インストールしていない。現在の日記画面のdevelopment時モック分岐も、API取得統一の段階で置き換える。
+過去の SQL は `wrangler d1 execute --file=...` で手動適用していたため、実際には適用済みでも `d1_migrations` に履歴がない場合がある。一括適用の前に次を読み取りで照合する。
 
-参考:
-- [MSW Browser integration](https://mswjs.io/docs/integrations/browser/)
-- [Cloudflare D1 local development](https://developers.cloudflare.com/d1/best-practices/local-development/)
-- [Faker Usage / reproducible results](https://fakerjs.dev/guide/usage.html)
+1. `sqlite_master`、`PRAGMA table_info` / `foreign_key_list` / `index_list` で実構造を確認する
+2. `d1_migrations` の有無と記録を確認する
+3. 0002/0003 のデータ投入済みかを確認する
+4. 実構造と履歴を突き合わせ、履歴の登録や未適用 SQL の実行手順を個別に決める
+
+履歴のない DB に一括適用すると、読書データの重複・表紙 URL の上書き・列追加エラーが起き得る。現行コードには 0005・0006 が必要。
+
+## 管理画面の Cloudflare Access
+
+`api.mizora.dev/admin*` は Cloudflare Zero Trust の Access Application（Self-hosted）で保護し、Worker 側（`src/access.ts`）でも同じ JWT を再検証する。`workers_dev` と `preview_urls` は無効なので、公開ホストは `api.mizora.dev` だけ。
+
+Access Application の設定:
+
+| 項目 | 値 |
+| --- | --- |
+| Application domain | `api.mizora.dev`、path `admin*` |
+| Policy | Allow / Include: Emails = `<自分のメールアドレス>` |
+| Identity provider | One-time PIN（既定） |
+
+Worker 側の検証（`/admin*` の全リクエスト）:
+
+1. `DEV_BYPASS_ACCESS === "true"` ならスキップ（ローカル専用）
+2. `ACCESS_TEAM_DOMAIN` か `ACCESS_AUD` が未設定なら 403
+3. `Cf-Access-Jwt-Assertion` を `${ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs` の公開鍵で RS256 検証し、`iss` と `aud` を確認。失敗なら 403
+4. POST/DELETE は Hono の `csrf()` で同一オリジンのみ許可
+
+`ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` は公開値（ログインのリダイレクト URL にも出る）なので `wrangler.jsonc` の `vars` に置いている。Access Application を作り直すと AUD が変わるので、ダッシュボードの Application → Overview →「Application Audience (AUD) Tag」に合わせて更新する。
+
+| 症状 | 原因 |
+| --- | --- |
+| 本番で Access ログイン後も `/admin` が 403 | `ACCESS_AUD` / `ACCESS_TEAM_DOMAIN` が Application と一致していない |
+| ローカルで `/admin` が 403 | `.dev.vars` に `DEV_BYPASS_ACCESS=true` がない |
+| ログインなしで `/admin` が開く | Access の path 設定ミス（Worker 側で 403 になるはずなので、それも出ないならデプロイを確認） |
+
+確認: `curl -sI https://api.mizora.dev/admin` が `*.cloudflareaccess.com` へのリダイレクトを返すこと。
