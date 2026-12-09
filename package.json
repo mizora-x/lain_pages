@@ -7,9 +7,9 @@
     "build": "node scripts/build.mjs",
     "start": "next start",
     "lint": "biome lint src shared",
-    "format": "biome check --write src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts",
+    "format": "biome check --write src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts workers/site-api/cloudflare.config.ts workers/site-api/vite.config.mts",
     "unsafe:fix": "biome check ./src --fix --unsafe",
-    "check": "biome check src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts",
+    "check": "biome check src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts workers/site-api/cloudflare.config.ts workers/site-api/vite.config.mts",
     "typecheck": "tsc --noEmit",
     "check:export": "node scripts/check-export.mjs",
     "check:worker": "bun run --cwd workers/site-api verify"

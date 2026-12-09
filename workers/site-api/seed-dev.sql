@@ -1,5 +1,5 @@
 -- Dev-only seed data. Applied to local D1 with:
---   bunx wrangler d1 execute photo-diary-db --local --file=seed-dev.sql --yes
+--   bun run db:seed:local
 -- Image bytes live in local R2 under matching keys (see README or git log).
 
 DELETE FROM post_images;

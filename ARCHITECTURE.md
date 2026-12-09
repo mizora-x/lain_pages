@@ -40,6 +40,8 @@ Worker が外に出す JSON は `shared/types/` で型を共有したエンド�
 
 ## Worker（`workers/site-api/`）
 
+設定は `cloudflare.config.ts`（Cloudflare `cf` CLI の形式）、ビルドは Vite（`@cloudflare/vite-plugin`）。
+
 ```text
 src/
 ├── index.ts          ルートの登録

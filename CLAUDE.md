@@ -17,7 +17,7 @@ Root (Bun 1.4.2; if the local `bun` differs, use `npx bun@1.4.2 install` so `bun
 - `bun run build && bun run check:export` — static export to `out/` and its checks
 - `bun run format` — Biome auto-fix
 
-Worker (`workers/site-api/`): `bun run dev`, `bun run test:run`, `bun run db:migrate:local`, `bun run cf-typegen` after editing `wrangler.jsonc`.
+Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 22.23+): `bun run dev`, `bun run test:run`, `bun run db:migrate:local` / `db:reset:local` / `db:seed:local`, `bun run cf-typegen` (types go to `.cloudflare/types/`, gitignored).
 
 ## Repository shape
 
@@ -30,7 +30,7 @@ Worker (`workers/site-api/`): `bun run dev`, `bun run test:run`, `bun run db:mig
 
 - **Pushing to `main` deploys to production** (Cloudflare Pages and Workers Builds are GitHub-connected). Push only when the user asks.
 - D1 schema: SQL in `workers/site-api/migrations/` is the source of truth; keep `src/schema.ts` aligned. Add migrations, never rewrite applied ones. Read the "既存 DB に適用するとき" section of DEVELOPMENT.md before applying to an existing DB.
-- `/admin*` re-verifies the Cloudflare Access JWT in the Worker (`src/access.ts`, fail-closed) and applies `csrf()`. Locally, set `DEV_BYPASS_ACCESS=true` in `.dev.vars`. Admin POST/DELETE in tests must send a same-origin `Origin` header.
+- `/admin*` re-verifies the Cloudflare Access JWT in the Worker (`src/access.ts`, fail-closed) and applies `csrf()`. Locally, set `DEV_BYPASS_ACCESS=true` in `.dev.vars`; `cloudflare.config.ts` declares it only in development mode, so it never reaches a build. Admin POST/DELETE in tests must send a same-origin `Origin` header.
 - Each page sets its own fonts on its root element; the root layout loads only Geist Sans/Mono and DotGothic16.
 - Reference static assets by root paths (`/assets/...`, `/music/...`).
 - Biome: 100-char lines, double quotes; must pass for CI.
@@ -38,6 +38,8 @@ Worker (`workers/site-api/`): `bun run dev`, `bun run test:run`, `bun run db:mig
 
 ## Gotchas
 
+- Worker config lives only in `workers/site-api/cloudflare.config.ts`. `vitest.config.mts` imports its runtime settings but declares D1/R2 bindings by name; add new bindings to both.
+- `cf` D1 commands take the database ID, not the name, and have no `--file`; pass SQL as `--sql="$(cat file.sql)"`.
 - `/diary` uses mock data (`src/data/diary.ts`) in development; `/reading` always calls the API.
 - Uploaded photos are resized in the browser to 2048px JPEG, which strips EXIF (including GPS). `taken_at` is extracted beforehand and stored as naive camera-local `YYYY-MM-DDTHH:MM:SS`; render it as-is.
 - `next build` fetches Google Fonts and occasionally times out; rerun before debugging.

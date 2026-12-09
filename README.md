@@ -36,7 +36,7 @@ git checkout archive/experiments -- "src/app/(with-rain)" src/components/miniapp
 
 ## すぐ動かす
 
-Bun 1.4.2 と Node.js 22 が必要。
+Bun 1.4.2 と Node.js 22.23 以上が必要。
 
 ```sh
 bun install --frozen-lockfile

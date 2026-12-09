@@ -2,25 +2,30 @@
   "name": "site-api",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "start": "wrangler dev",
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
     "test": "vitest",
-    "cf-typegen": "wrangler types --env-file /dev/null",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "test:run": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "cf-typegen": "cf workers types",
+    "db:migrate:local": "cf d1 migrations apply dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local",
+    "db:reset:local": "cf d1 raw dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local --sql=\"$(cat reset-dev.sql)\"",
+    "db:seed:local": "cf d1 raw dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local --sql=\"$(cat seed-dev.sql)\"",
+    "typecheck": "cf workers types && tsc --noEmit",
     "typecheck:test": "tsc --noEmit -p test/tsconfig.json",
     "verify": "bun run typecheck && bun run typecheck:test && bun run test:run"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/vitest-pool-workers": "^0.12.4",
     "@types/node": "^25.6.0",
+    "cf": "^1.0.0",
     "drizzle-kit": "^0.31.10",
     "typescript": "^5.5.2",
-    "vitest": "~3.2.0",
-    "wrangler": "^4.87.0"
+    "vite": "^8.0.0",
+    "vitest": "~3.2.0"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",

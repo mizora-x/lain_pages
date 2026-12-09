@@ -3,7 +3,7 @@
 ## 環境
 
 - Bun 1.4.2（ルートの `bun.lock` はテキスト形式で、1.2 系では読めない）
-- Node.js 22
+- Node.js 22.23 以上（Worker の `cf` CLI の要件）
 
 Bun を更新するときは、CI（`.github/workflows/ci.yml`）と Cloudflare Pages の環境変数 `BUN_VERSION` を必ず揃える。ローカルの `bun` が別バージョンなら `npx bun@1.4.2 install` で代用できる。古い Bun で `bun install` すると `bun.lockb` が生成されるので、コミットしない。
 
@@ -35,7 +35,18 @@ bun run format         # 整形（生成された Worker 型定義と CSS は対
 - Build（PR のみ）: `bun run build && bun run check:export`
 - Worker types and tests: Worker の型チェックと Vitest
 
-デプロイは CI と独立していて、Cloudflare Pages（フロント）と Workers Builds（Worker `site-api`）が GitHub 連携で `main` への push ごとに自動実行する。`workers/site-api` の `bun run deploy` は緊急用。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
+デプロイは CI と独立していて、Cloudflare Pages（フロント）と Workers Builds（Worker `site-api`）が GitHub 連携で `main` への push ごとに自動実行する。`workers/site-api` の `bun run deploy`（`cf deploy`）は緊急用で、事前に `cf auth login` が必要（wrangler のログインは引き継がれない）。
+
+Workers Builds の設定（Cloudflare ダッシュボード → Workers → `site-api` → Settings → Builds）。cf 移行後の初回ビルドで動作を確認する（Workers Builds 側の cf 対応・認証情報・Node のバージョンはドキュメントで未確認）:
+
+| 項目 | 値 |
+| --- | --- |
+| Root directory | `workers/site-api` |
+| Build command | なし |
+| Deploy command | `npx cf deploy`（ビルドも行う） |
+| 環境変数 | `NODE_VERSION=22`（22.23 以上になること） |
+
+`wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
 
 ## Worker のローカル開発
 
@@ -47,9 +58,15 @@ bun run db:migrate:local
 bun run dev                       # http://localhost:8787
 ```
 
-`wrangler dev` は Cloudflare Access を通らないので、`DEV_BYPASS_ACCESS=true` がないと `/admin` は 403 になる。この値を本番の secret や vars に入れてはいけない。
+Worker の操作には Cloudflare の `cf` CLI（Worker の devDependency）を使う。ビルドは Vite（`@cloudflare/vite-plugin` v2）で、wrangler は使わない。設定は `cloudflare.config.ts` の1か所にある。
 
-`wrangler.jsonc` を変えたら `bun run cf-typegen` で `worker-configuration.d.ts` を作り直す（`.dev.vars` は読まないようにしてある）。
+`cf dev` は Cloudflare Access を通らないので、`DEV_BYPASS_ACCESS=true` がないと `/admin` は 403 になる。`cloudflare.config.ts` はこの値を development モードのときだけ secret として宣言するので、`cf build` / `cf deploy` の成果物には入らない。本番の secret にも入れてはいけない。
+
+型は `bun run cf-typegen`（`cf workers types`）で `.cloudflare/types/` に生成する（gitignore 済み）。`bun run typecheck` が毎回作り直すので、手で実行する必要はほぼない。
+
+`vitest-pool-workers` は `cloudflare.config.ts` を読めないため、`vitest.config.mts` が互換日付・フラグ・エントリを `cloudflare.config.ts` から import し、D1/R2 バインディングは名前で宣言している。バインディングを増やしたら両方に足す。
+
+ローカルの D1/R2 の状態は `.cloudflare/state/` にある（wrangler 時代の `.wrangler/` は使われない）。
 
 フロントの `/diary` は開発時に `src/data/diary.ts` のモックを使い、`/reading` は開発時も `NEXT_PUBLIC_DIARY_API`（既定 `https://api.mizora.dev`）を読む。
 
@@ -71,13 +88,16 @@ DB 構造は `workers/site-api/migrations/*.sql` が正で、`src/schema.ts`（D
 ローカル DB を作り直す（保存データを捨ててよい場合だけ）:
 
 ```sh
-bunx wrangler d1 execute DB --local --file=reset-dev.sql
+bun run db:reset:local
 bun run db:migrate:local
+bun run db:seed:local   # 任意。写真の検証データ（画像は別途ローカル R2 に必要）
 ```
+
+`cf` の D1 コマンドはデータベース名ではなく ID（`cloudflare.config.ts` の `DB`）を取る。SQL ファイルを流すオプションはないので、`--sql="$(cat file.sql)"` で渡す（`--sql "..."` だと先頭の `--` コメントがオプション扱いになる）。
 
 ### 既存 DB に適用するとき
 
-過去の SQL は `wrangler d1 execute --file=...` で手動適用していたため、実際には適用済みでも `d1_migrations` に履歴がない場合がある。一括適用の前に次を読み取りで照合する。
+過去の SQL は wrangler の `d1 execute --file=...` で手動適用していたため、実際には適用済みでも `d1_migrations` に履歴がない場合がある。一括適用の前に次を読み取りで照合する。
 
 1. `sqlite_master`、`PRAGMA table_info` / `foreign_key_list` / `index_list` で実構造を確認する
 2. `d1_migrations` の有無と記録を確認する
@@ -105,7 +125,7 @@ Worker 側の検証（`/admin*` の全リクエスト）:
 3. `Cf-Access-Jwt-Assertion` を `${ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs` の公開鍵で RS256 検証し、`iss` と `aud` を確認。失敗なら 403
 4. POST/DELETE は Hono の `csrf()` で同一オリジンのみ許可
 
-`ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` は公開値（ログインのリダイレクト URL にも出る）なので `wrangler.jsonc` の `vars` に置いている。Access Application を作り直すと AUD が変わるので、ダッシュボードの Application → Overview →「Application Audience (AUD) Tag」に合わせて更新する。
+`ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` は公開値（ログインのリダイレクト URL にも出る）なので `cloudflare.config.ts` の `env` に `bindings.text()` で置いている。Access Application を作り直すと AUD が変わるので、ダッシュボードの Application → Overview →「Application Audience (AUD) Tag」に合わせて更新する。
 
 | 症状 | 原因 |
 | --- | --- |
