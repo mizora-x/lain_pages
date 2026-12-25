@@ -36,6 +36,8 @@ Worker が外に出す JSON は `shared/types/` で型を共有したエンド�
 - `output: "export"` で `out/` に静的書き出しする。`distDir` は指定しないので、dev・build とも中間生成物は `.next/` に入る。`scripts/check-export.mjs` が `out/` の資材パスと、中間生成物が混ざっていないことを検査する。
 - 写真日記と読書記録はビルドを介さず、ブラウザから Worker API を取得する（管理画面で追加した内容がすぐ反映される）。
 - API のベース URL は `NEXT_PUBLIC_DIARY_API`（既定 `https://api.mizora.dev`）。
+- 共有時の表示（OGP / Twitter カード）は `src/lib/metadata.ts` の `pageMetadata()` で各ページに付ける。クライアントコンポーネントのページは `layout.tsx` から export する。画像は各ルートの `opengraph-image.jpg`（1200×630 の静的ファイル）。生成元は `scripts/ogp/template.html` で、ビルド時の動的生成はしない。
+- 存在しない URL には `src/app/not-found.tsx` から書き出した `out/404.html` を Cloudflare Pages が 404 で返す。見た目は `/` のデスクトップの部品を使う。
 - 静的資材はルート相対パス（`/assets/...`, `/music/...`）で参照する。GitHub Pages 用のサブパス設定は廃止した。
 
 ## Worker（`workers/site-api/`）
@@ -52,7 +54,8 @@ src/
 ├── data/             D1 の読み書き
 ├── inputs/           管理フォームから保存用データへの変換
 ├── serializers/      DB の行から公開 API 形式への変換
-└── views/            管理画面の HTML（表示は取得済みデータだけを受け取り、D1/R2 に触れない）
+├── views/            管理画面の HTML（表示は取得済みデータだけを受け取り、D1/R2 に触れない）
+└── browser/          管理画面で動くブラウザ用コード（型は DOM 用の tsconfig.json で検査）
 ```
 
 処理の流れは、公開 API が `routes → data → serializers`、管理画面が `routes/admin → services / data → views`。
@@ -64,6 +67,7 @@ src/
 - **削除**（`services/delete-post.ts`）: 画像キーを `post_deletions` に記録し、同じトランザクションで投稿行を消してから R2 を消す。R2 の削除が終わるまで記録を残すので、途中で失敗しても管理画面から再試行できる。
 - 中断した投稿は管理画面の「保存中・未完了の投稿」から削除できる。
 - 画像は管理画面のブラウザ側で 2048px の JPEG に縮小する。このとき EXIF（GPS を含む）は消える。撮影日時は縮小前に `exifr` で取り出して `taken_at` として送る。
+- この処理は `src/browser/upload.ts` にある。`import script from "../browser/upload.ts?browser"` と書くと、`vite.config.mts` の `browserScript()` が npm の `exifr` ごとブラウザ用にまとめて文字列で返し、`/admin/new` の HTML に埋め込む。別ファイルとして配信しないので、ページと同じ Access 保護の内側に収まる。
 
 ### 管理画面の保護
 
@@ -76,7 +80,5 @@ src/
 1. **中断した写真投稿の自動回復と、削除との排他。** 中断した投稿の自動回復と、アップロード中の削除との排他は未実装。中断した投稿が `pending` で残っている間は同じフォームからの再送も 409 になるので、管理画面から手動で削除してから再送する。
 2. **API 取得の共通化。** `/diary` と `/reading` がそれぞれ fetch している。ベース URL・エラー処理・最低限のレスポンス検証を共通化し、環境変数名を実態に合わせて `NEXT_PUBLIC_SITE_API` にする。開発時のデータ源も、`/diary` だけモックという非対称をやめ、明示的なフラグで切り替える。
 3. **写真のページング。** `/api/diary` は最新 50 件まで。`posted_on` + `id` のカーソルで過去分を辿れるようにする。
-4. **管理画面のアップロードスクリプト。** `views/upload-script.ts` がテンプレート文字列のブラウザコードで、型チェックやテストの対象外。外部 CDN（`esm.sh`）にも依存している。通常の TypeScript としてバンドルする。
-5. **Worker の依存管理。** `workers/site-api` は `bun.lockb` で Dependabot の対象外。テキスト形式の `bun.lock` に揃えて Dependabot に追加する（またはルートの workspace に統合する）。
-6. **ルートの metadata。** `metadataBase`・OGP・カスタム `not-found` が未整備。
-7. **CI を必須チェックにする。** GitHub の ruleset で `main` へのマージ条件にする。
+4. **Worker の依存管理。** `workers/site-api` は `bun.lockb` で Dependabot の対象外。テキスト形式の `bun.lock` に揃えて Dependabot に追加する（またはルートの workspace に統合する）。
+5. **CI を必須チェックにする。** GitHub の ruleset で `main` へのマージ条件にする。

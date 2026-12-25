@@ -15,6 +15,10 @@ import DescriptionNote from "./DescriptionNote";
 import PolaroidPhoto from "./PolaroidPhoto";
 import TitleTicket from "./TitleTicket";
 
+// Photo width by how many are pinned side by side, relative to the card, so
+// one photo fills its card and three still fit on a phone.
+const PHOTO_SIZES = ["w-[min(15rem,62cqw)]", "w-[min(12rem,41cqw)]", "w-[min(10rem,30cqw)]"];
+
 interface DiaryCardProps {
   entry: DiaryEntry;
   index: number;
@@ -31,12 +35,10 @@ export default function DiaryCard({ entry, index, onPhotoClick }: DiaryCardProps
   const extra = entry.photos.length - 3;
 
   return (
-    <article className="relative pt-6 pb-4 px-2">
-      <div className="absolute inset-0 border border-dashed border-stone-200/15 pointer-events-none" />
-
+    <article className="@container relative">
       <div className="relative flex items-start gap-4 mb-6">
         <DateSticker
-          month={month}
+          month={`${month} ’${entry.date.slice(2, 4)}`}
           day={day}
           weekday={weekday}
           rotation={STICKER_ROTATIONS[index % STICKER_ROTATIONS.length]}
@@ -44,7 +46,7 @@ export default function DiaryCard({ entry, index, onPhotoClick }: DiaryCardProps
         <TitleTicket title={entry.title ?? ""} index={index} />
       </div>
 
-      <div className="relative flex flex-nowrap items-start pl-2 pr-4 min-h-60">
+      <div className="relative flex flex-nowrap items-start pl-1">
         {entry.photos.slice(0, 3).map((photo, i) => {
           const rotation = PHOTO_ROTATIONS[(index * 3 + i) % PHOTO_ROTATIONS.length];
           const showOverflowTag = i === 2 && extra > 0;
@@ -64,6 +66,7 @@ export default function DiaryCard({ entry, index, onPhotoClick }: DiaryCardProps
                 cardIndex={index}
                 photoIndex={i}
                 rotation={rotation}
+                sizeClass={PHOTO_SIZES[visibleCount - 1]}
                 extra={extra}
                 showOverflowTag={showOverflowTag}
                 onClick={() => onPhotoClick(entry, i)}
@@ -71,16 +74,16 @@ export default function DiaryCard({ entry, index, onPhotoClick }: DiaryCardProps
             </div>
           );
         })}
-
-        {entry.description && (
-          <DescriptionNote
-            description={entry.description}
-            rotation={STICKY_ROTATIONS[index % STICKY_ROTATIONS.length]}
-            tapeColor={TAPE_COLORS[(index + 2) % TAPE_COLORS.length]}
-            stickyColor={STICKY_COLORS[index % STICKY_COLORS.length]}
-          />
-        )}
       </div>
+
+      {entry.description && (
+        <DescriptionNote
+          description={entry.description}
+          rotation={STICKY_ROTATIONS[index % STICKY_ROTATIONS.length]}
+          tapeColor={TAPE_COLORS[(index + 2) % TAPE_COLORS.length]}
+          stickyColor={STICKY_COLORS[index % STICKY_COLORS.length]}
+        />
+      )}
     </article>
   );
 }

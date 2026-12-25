@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  Source of src/app/**/opengraph-image.jpg (1200x630). Not part of the site build.
+  Serve the repository root, open /scripts/ogp/template.html?page=home (or reading, diary)
+  in a 1200x630 viewport, and save a JPEG screenshot. See DEVELOPMENT.md.
+-->
+<html lang="ja">
+<meta charset="utf-8">
+<title>OGP image template</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=block">
+<style>
+  @font-face { font-family: "Geist Mono"; src: url("/src/app/fonts/GeistMonoVF.woff"); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    font-family: "DotGothic16", monospace; color: #303a31; background: #e2e3d7;
+  }
+  .wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; opacity: .9; }
+  .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #383d2914 0 2px, transparent 2px 6px); }
+  .panel {
+    position: absolute; inset: 0 0 auto; height: 52px; display: flex; align-items: center; gap: 36px; padding: 0 26px;
+    background: #d7dacf; border-bottom: 2px solid #5b6558; font-size: 21px;
+  }
+  .panel b { font-weight: 400; color: #7c3936; }
+  .panel i { margin-left: auto; font-style: normal; color: #9c3934; }
+  .window {
+    position: absolute; left: 70px; top: 92px; width: 850px; height: 486px; display: flex; flex-direction: column;
+    background: #101915; border: 4px outset #8fb596; box-shadow: 16px 20px 0 #18221d33, 0 30px 80px #30372240;
+  }
+  .titlebar {
+    height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 16px; font-size: 23px;
+    background: #26382d; color: #e3ecda; border-bottom: 2px solid #61735a;
+  }
+  .titlebar span { flex: 1; }
+  .titlebar em {
+    width: 34px; height: 34px; display: grid; place-items: center; font-style: normal; font-size: 22px; line-height: 1;
+    background: #bbc5ad; color: #233c29; border: 3px outset #d5dcc5;
+  }
+  .titlebar em:last-child { color: #833732; }
+  .content { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0d1812; }
+  .head { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 0 44px; }
+  .command { font-size: 23px; color: #8ebc84; }
+  .command span { color: #c4d8b9; }
+  .row { display: flex; align-items: center; gap: 34px; }
+  .avatar {
+    position: relative; width: 148px; height: 148px; display: grid; place-items: center; flex: none;
+    background: repeating-linear-gradient(0deg, #243d29 0 3px, #2c472e 3px 6px); border: 2px solid #648359; color: #b7d79d;
+    font: 82px "Geist Mono", monospace;
+  }
+  .avatar::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 14px; height: 14px; border-radius: 50%; background: #a8df82; }
+  .neon {
+    position: relative; font-size: 116px; font-weight: 400; line-height: 1.15; white-space: nowrap; color: #afffc2;
+    text-shadow: 2px 0 #38ba83, -2px 0 #baf5c0, 0 0 22px #62ec9870;
+  }
+  .neon::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #0d1812a0 0 2px, transparent 2px 6px); }
+  .sub { font-size: 25px; color: #afc1a7; }
+  .scene { position: relative; height: 178px; overflow: hidden; }
+  .home .scene { display: none; }
+  .home .neon { font-size: 164px; }
+  .home .avatar { width: 186px; height: 186px; font-size: 104px; }
+
+  .shelf {
+    display: flex; align-items: flex-end; gap: 5px; padding: 0 28px 20px;
+    background: linear-gradient(180deg, #0005 0 14px, #0000 80px), linear-gradient(100deg, #3a2820, #453026 40%, #2c1e16);
+  }
+  .shelf::after { content: ""; position: absolute; inset: auto 0 0; height: 20px; background: linear-gradient(180deg, #c39a6b, #87603a 45%, #4d3520 50%, #2d1e13); }
+  .spine { flex: none; border-radius: 2px 4px 0 0; box-shadow: 5px 0 9px -4px #000a; position: relative; }
+  .spine::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0005, #fff3 18%, #0000 45%, #0004); }
+  .spine::after { content: ""; position: absolute; left: 22%; right: 22%; top: 16px; height: 46%; border-block: 3px double currentColor; opacity: .75; }
+
+  .cork { background: #4a3320 url("/public/diary/cork.jpg"); box-shadow: inset 0 0 30px #000a; }
+  .polaroid { position: absolute; top: 24px; padding: 10px 10px 34px; background: #faf3e0; box-shadow: 4px 10px 24px #0009; }
+  .polaroid::before { content: ""; position: absolute; left: 50%; top: -9px; width: 62px; height: 19px; margin-left: -31px; background: #d9c98fd9; transform: rotate(-4deg); }
+  .polaroid div { width: 140px; height: 118px; background: url("/public/assets/wired-sky-v2.webp"); }
+</style>
+<body>
+  <img class="wallpaper" src="/public/assets/wired-sky-v2.webp" alt="">
+  <div class="scan"></div>
+  <div class="panel">◉ アクティビティ <b>mizoraのデスクトップ</b><i>WIRED / 接続中 ●</i></div>
+  <div class="window">
+    <div class="titlebar"><span id="title"></span><em>−</em><em>□</em><em>×</em></div>
+    <div class="content">
+      <div class="head">
+        <p class="command">mizora@wired:~$ <span id="command"></span></p>
+        <div class="row"><div class="avatar" id="avatar">m</div><h1 class="neon" id="neon"></h1></div>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div class="scene" id="scene"></div>
+    </div>
+  </div>
+  <script>
+    const pages = {
+      home: ["▣ プロフィール", "whoami --profile", "mizora", "プロフィール / 読書記録 / 写真日記"],
+      reading: ["▤ 読書記録", "open ~/reading", "読書記録", ""],
+      diary: ["▧ 写真日記", "open ~/diary", "写真日記", ""],
+    };
+    const requested = new URLSearchParams(location.search).get("page");
+    const page = Object.hasOwn(pages, requested) ? requested : "home";
+    document.body.className = page;
+    ["title", "command", "neon", "sub"].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.textContent = pages[page][i];
+      if (!pages[page][i]) el.remove();
+    });
+    if (page !== "home") document.getElementById("avatar").remove();
+    const scene = document.getElementById("scene");
+    if (page === "reading") {
+      scene.classList.add("shelf");
+      // Cloth colours of src/components/reading/theme.ts
+      const cloths = [
+        ["#7d2f2a", "#f0dcc0"], ["#2f4a5c", "#e8dcc4"], ["#3f5340", "#eee2c8"], ["#6a4a2a", "#f2e4cc"],
+        ["#4a3a5c", "#e6dcc8"], ["#8a5a2a", "#fbeed6"], ["#2f2f36", "#ddd0bc"], ["#9a6b3a", "#3a2a1c"],
+        ["#5c2f42", "#f0d8c8"], ["#38534f", "#e8ddc6"],
+      ];
+      for (let i = 0; i < 16; i++) {
+        const [bg, fg] = cloths[(i * 3) % cloths.length];
+        const book = document.createElement("div");
+        book.className = "spine";
+        book.style.cssText = `background:${bg};color:${fg};width:${36 + ((i * 5) % 16)}px;height:${112 + ((i * 13) % 34)}px`;
+        scene.append(book);
+      }
+    }
+    if (page === "diary") {
+      scene.classList.add("cork");
+      // Crops of the site's own wallpaper: distant town, wires, transformer, street lamp.
+      [[-60, -500, -4], [-560, -120, 3], [-1010, -130, -2], [-930, -300, 4]].forEach(([x, y, r], i) => {
+        const card = document.createElement("div");
+        card.className = "polaroid";
+        card.style.cssText = `left:${40 + i * 200}px;transform:rotate(${r}deg)`;
+        const photo = document.createElement("div");
+        photo.style.cssText = `background-size:1200px auto;background-position:${x}px ${y}px`;
+        card.append(photo);
+        scene.append(card);
+      });
+    }
+  </script>
+</body>
+</html>
