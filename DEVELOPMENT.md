@@ -44,9 +44,10 @@ Workers Builds の設定（Cloudflare ダッシュボード → Workers → `sit
 | Root directory | `workers/site-api` |
 | Build command | なし |
 | Deploy command | `npx cf deploy`（ビルドも行う） |
+| Preview command（`main` 以外のブランチ。Builds の「プレビューのベース」側） | `npx cf workers versions create`（バージョンを登録するだけで、本番には公開しない） |
 | 環境変数 | `NODE_VERSION=22`（22.23 以上になること） |
 
-`wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
+`wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。Preview command も既定の `npx wrangler preview` のままだと PR のビルドだけが失敗する。設定を変えたあとの「ビルドを再試行」は元のビルドの設定で動くので、新しい push で確認する。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
 
 ## Worker のローカル開発
 
