@@ -1,0 +1,299 @@
+/* The 3D study: a full-screen night room with the controls laid over it. */
+.study-page {
+  --study-ink: #f4ead8;
+  --study-panel: #18110dd9;
+  --study-line: #f4ead847;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #15100d;
+  color: var(--study-ink);
+  font:
+    500 14px/1.7 var(--font-zen-kaku),
+    sans-serif;
+}
+.study-room,
+.study-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.study-canvas {
+  display: block;
+  touch-action: none;
+  animation: study-lights 1.2s ease-out;
+}
+@keyframes study-lights {
+  from {
+    opacity: 0;
+  }
+}
+.study-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    700 18px var(--font-zen-old-mincho),
+    serif;
+}
+.study-tip {
+  position: absolute;
+  translate: -50% -100%;
+  max-width: 260px;
+  padding: 4px 10px;
+  border: 1px solid var(--study-line);
+  border-radius: 4px;
+  background: var(--study-panel);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.study-header {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  pointer-events: none;
+  text-shadow:
+    0 1px 10px #000,
+    0 0 3px #000;
+}
+.study-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  pointer-events: auto;
+}
+.study-header h1 {
+  font:
+    700 28px/1.3 var(--font-zen-old-mincho),
+    serif;
+}
+.study-header p {
+  font-size: 12px;
+}
+.study-controls {
+  position: absolute;
+  inset: auto 0 16px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.study-controls .reading-toolbar,
+.study-controls .reading-random {
+  pointer-events: auto;
+  border: 1px solid var(--study-line);
+  border-radius: 6px;
+  background: var(--study-panel);
+  color: var(--study-ink);
+}
+.study-controls .reading-toolbar {
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 5px;
+}
+.study-controls .reading-filters {
+  gap: 2px;
+}
+.study-controls .reading-filter {
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  white-space: nowrap;
+}
+.study-controls .reading-filter:hover {
+  transform: none;
+  background: #f4ead81f;
+}
+.study-controls .reading-filter[aria-pressed="true"],
+.study-controls .reading-view button[aria-pressed="true"] {
+  background: var(--study-ink);
+  color: #15100d;
+  box-shadow: none;
+  transform: none;
+}
+.study-controls .reading-search {
+  background: transparent;
+  color: inherit;
+  border-color: var(--study-line);
+}
+.study-controls .reading-search input {
+  width: 170px;
+  height: 40px;
+  color: inherit;
+}
+.study-controls .reading-search input::placeholder {
+  color: inherit;
+  opacity: 0.7;
+}
+.study-controls .reading-search:focus-within {
+  outline-color: currentColor;
+}
+.study-controls .reading-view {
+  border-color: var(--study-line);
+}
+.study-controls .reading-view button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+.study-controls .reading-random {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.study-controls .reading-random:hover:enabled {
+  background: #2c211a;
+  transform: none;
+}
+.study-empty {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  translate: -50% 0;
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: var(--study-panel);
+}
+.study-card {
+  position: absolute;
+  top: 50%;
+  right: max(24px, 7vw);
+  translate: 0 -50%;
+  width: min(360px, 36vw);
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--study-line);
+  border-radius: 6px;
+  background: var(--study-panel);
+  outline: none;
+  font-size: 13px;
+}
+.study-card h2 {
+  margin: 10px 0 6px;
+  font:
+    700 21px/1.45 var(--font-zen-old-mincho),
+    serif;
+  overflow-wrap: anywhere;
+}
+.study-card a {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.study-card-meta,
+.study-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.study-card-status {
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.study-card-status[data-status="done"] {
+  border-color: #a63a26;
+  background: #a63a26;
+  color: #fff;
+}
+.study-card-note {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--study-line);
+  font-size: 14px;
+  white-space: pre-line;
+}
+.study-card-actions {
+  margin-top: 16px;
+}
+.study-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--study-line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.study-card-actions button:hover {
+  background: #f4ead81f;
+}
+.study-page :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .study-header {
+    top: 10px;
+    left: 16px;
+    right: 16px;
+  }
+  .study-header h1 {
+    font-size: 23px;
+  }
+  .study-controls {
+    inset-block-end: 10px;
+    padding: 0 10px;
+  }
+  .study-controls .reading-toolbar {
+    flex: 1;
+    max-width: 560px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .study-controls .reading-tools,
+  .study-controls .reading-filters {
+    width: 100%;
+  }
+  .study-controls .reading-filter {
+    flex: 1;
+    padding: 8px 4px;
+    gap: 5px;
+  }
+  .study-controls .reading-search {
+    flex: 1;
+  }
+  .study-controls .reading-search input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .study-controls .reading-random {
+    position: absolute;
+    right: 10px;
+    bottom: calc(100% + 8px);
+    min-height: 40px;
+  }
+  .study-empty {
+    bottom: 120px;
+  }
+}
+@media (max-width: 700px) {
+  .study-card {
+    inset: auto 10px 10px;
+    translate: none;
+    width: auto;
+    max-height: 44dvh;
+    padding: 16px;
+  }
+  .study-card h2 {
+    margin: 6px 0 2px;
+    font-size: 17px;
+  }
+  .study-page[data-holding="true"] .study-controls {
+    visibility: hidden;
+  }
+}

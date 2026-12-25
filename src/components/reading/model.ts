@@ -1,7 +1,7 @@
 import type { Book, BookStatus } from "@/data/books";
 
 export type ReadingFilter = "all" | BookStatus;
-export type ReadingView = "shelf" | "list";
+export type ReadingView = "study" | "list";
 export const READING_FILTERS: ReadingFilter[] = ["all", "done", "reading", "to_read"];
 
 export function filterBooks(books: Book[], filter: ReadingFilter, query: string) {

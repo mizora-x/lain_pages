@@ -1,13 +1,12 @@
 "use client";
 
 import type { Book } from "@/data/books";
-import { decorate, SANS, SERIF, STATUS_LABEL, stars } from "./theme";
+import { clothFor, coverAt, SANS, SERIF, STATUS_LABEL, stars } from "./theme";
 
 export function BookList({ books, onOpen }: { books: Book[]; onOpen: (id: number) => void }) {
-  const decorated = books.map((book) => decorate(book));
   return (
     <div className="reading-book-list">
-      {decorated.map((b) => (
+      {books.map((b) => (
         <button key={b.id} type="button" onClick={() => onOpen(b.id)} className="reading-book-card">
           <div
             className="shrink-0 overflow-hidden"
@@ -15,13 +14,18 @@ export function BookList({ books, onOpen }: { books: Book[]; onOpen: (id: number
               width: 56,
               height: 80,
               borderRadius: "1px 2px 2px 1px",
-              background: `linear-gradient(160deg,${b.dim.bg},rgba(0,0,0,.5))`,
+              background: `linear-gradient(160deg,${clothFor(b).background},rgba(0,0,0,.5))`,
               boxShadow: "2px 2px 6px rgba(0,0,0,.25)",
             }}
           >
             {b.coverUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.coverUrl} alt="" className="w-full h-full object-cover" />
+              <img
+                src={coverAt(b.coverUrl, 240)}
+                loading="lazy"
+                alt=""
+                className="w-full h-full object-cover"
+              />
             )}
           </div>
           <div className="flex flex-col gap-1.5 min-w-0 flex-1">

@@ -2,6 +2,7 @@ import { Zen_Kaku_Gothic_New, Zen_Old_Mincho } from "next/font/google";
 import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/metadata";
 import "./reading.css";
+import "./study.css";
 
 const zenOldMincho = Zen_Old_Mincho({
   subsets: ["latin"],
