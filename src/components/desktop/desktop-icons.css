@@ -73,3 +73,21 @@
     transform: none;
   }
 }
+
+/* The wallpaper's cables run behind these labels, so give the text its own ground. */
+.lx-icons > :is(a, button) {
+  color: #1d2b24;
+}
+
+.lx-wired .lx-icons .lx-icon-label {
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: #e6e9dcf0;
+  filter: none;
+  font-size: 12px;
+  line-height: 1.4;
+  text-shadow: none;
+}

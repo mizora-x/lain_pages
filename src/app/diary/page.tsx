@@ -70,34 +70,27 @@ function DiaryGrid({
 }) {
   const entries = use(promise);
   const totalPhotos = entries.reduce((sum, e) => sum + e.photos.length, 0);
-  const year = entries[0]?.date?.slice(0, 4) ?? new Date().getFullYear().toString();
+  const years = entries.map((entry) => entry.date.slice(0, 4)).sort();
+  const period = years[0] === years.at(-1) ? years[0] : `${years[0]}–${years.at(-1)}`;
 
   return (
     <>
-      <header className="flex items-baseline justify-between mb-12">
-        <p className="text-[0.7rem] tracking-[0.35em] text-stone-100/85 uppercase">
-          PHOTO DIARY · BY DATE · {year}
-        </p>
-        <p className="text-[0.75rem] tracking-[0.15em] text-stone-100/85">
-          {entries.length} days · {totalPhotos} photos
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 mb-14 [text-shadow:0_1px_4px_#000]">
+        <h1 className="text-4xl md:text-5xl leading-tight text-[#f7ecd2]">写真日記</h1>
+        {entries.length > 0 && (
+          <p className="text-sm text-stone-100">
+            {period}年 ・ {entries.length}日 ・ 写真{totalPhotos}枚
+          </p>
+        )}
       </header>
 
       {entries.length === 0 ? (
         <p className="text-center text-stone-300 mt-20 text-2xl tracking-widest">no entries yet.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-12 gap-y-20">
           {entries.map((entry, i) => (
             <DiaryCard key={entry.id} entry={entry} index={i} onPhotoClick={onPhotoClick} />
           ))}
-        </div>
-      )}
-
-      {entries.length > 0 && (
-        <div className="absolute bottom-10 right-10 text-stone-100/55 pointer-events-none select-none">
-          <span className="text-[0.7rem] tracking-[0.5em]">
-            VOL · {String(entries.length).padStart(2, "0")}
-          </span>
         </div>
       )}
     </>
@@ -131,15 +124,14 @@ export default function DiaryPage() {
         backgroundRepeat: "repeat",
       }}
     >
-      <div className="fixed top-8 left-8 z-30">
-        <Link href="/">
-          <Button
-            variant="outline"
-            className="border-stone-800/50 text-stone-800 hover:bg-stone-800 hover:text-amber-50 tracking-widest bg-amber-50/60 backdrop-blur-sm"
-          >
-            ← RETURN
-          </Button>
-        </Link>
+      <div className="fixed top-6 left-6 md:top-8 md:left-8 z-30">
+        <Button
+          asChild
+          variant="outline"
+          className="border-stone-800/50 text-stone-800 hover:bg-stone-800 hover:text-amber-50 tracking-widest bg-[#ede1c8] shadow-[2px_4px_8px_rgba(0,0,0,0.45)]"
+        >
+          <Link href="/">← RETURN</Link>
+        </Button>
       </div>
 
       <div
@@ -262,7 +254,7 @@ export default function DiaryPage() {
           />
         </div>
 
-        <main className="relative max-w-[110rem] mx-auto px-6 sm:px-10 md:px-14 pt-20 pb-32 z-2">
+        <main className="relative max-w-[110rem] mx-auto px-6 sm:px-10 md:px-14 pt-32 pb-28 z-2">
           <DiaryErrorBoundary onRetry={() => setPromise(fetchEntries())}>
             {promise ? (
               <Suspense fallback={<DiaryLoading />}>

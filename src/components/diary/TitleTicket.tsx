@@ -10,7 +10,7 @@ export default function TitleTicket({ title, index }: TitleTicketProps) {
     <div className="min-w-0 flex-1 pt-1">
       {title && (
         <div
-          className="relative inline-block max-w-[20rem]"
+          className="relative inline-block max-w-full"
           style={{
             transform: `rotate(${NOTE_ROTATIONS[index % NOTE_ROTATIONS.length]}deg)`,
             transformOrigin: "top left",
@@ -18,7 +18,7 @@ export default function TitleTicket({ title, index }: TitleTicketProps) {
           }}
         >
           <div
-            className="pl-6 pr-7 py-3 flex items-stretch gap-3"
+            className="pl-5 pr-6 py-3 flex items-stretch gap-3"
             style={{
               backgroundColor: NOTE_COLORS[index % NOTE_COLORS.length],
               backgroundImage: `
@@ -45,9 +45,11 @@ export default function TitleTicket({ title, index }: TitleTicketProps) {
                 {String(index + 1).padStart(2, "0")}
               </span>
             </div>
-            <div className="min-w-0 overflow-hidden">
+            <div className="min-w-0 self-center">
               <h2
-                className="text-3xl leading-tight text-stone-800 truncate"
+                className={`${
+                  title.length > 9 ? "text-lg" : "text-xl xl:text-2xl"
+                } leading-snug text-stone-800 wrap-anywhere line-clamp-2`}
                 style={{ fontFamily: "var(--font-dot-gothic), sans-serif" }}
                 title={title}
               >
