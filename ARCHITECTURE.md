@@ -69,6 +69,15 @@ src/
 - 画像は管理画面のブラウザ側で 2048px の JPEG に縮小する。このとき EXIF（GPS を含む）は消える。撮影日時は縮小前に `exifr` で取り出して `taken_at` として送る。
 - この処理は `src/browser/upload.ts` にある。`import script from "../browser/upload.ts?browser"` と書くと、`vite.config.mts` の `browserScript()` が npm の `exifr` ごとブラウザ用にまとめて文字列で返し、`/admin/new` の HTML に埋め込む。別ファイルとして配信しないので、ページと同じ Access 保護の内側に収まる。
 
+### 本の登録
+
+`/admin/books/new` は、保存前のフォームを次のどちらかで埋める。どちらも `GET` で、保存は送信したときだけ。
+
+- `?q=`: ISBN、Amazon の URL、Amazon アプリの共有文。`src/services/lookup-book.ts` が短縮 URL を ASIN に直し、書誌を openBD、表紙を Amazon の画像ホストから取る。Amazon の商品ページは読まないので、openBD にない Kindle 版と洋書は表紙と URL だけが入る。
+- 各項目のクエリ: ブックマークレット（`src/browser/bookmarklet.ts`）が、開いている Amazon の商品ページから読んで渡す。Amazon がページの構造を変えたらここを直す。
+
+表紙のホスト `m.media-amazon.com` と `cover.openbd.jp` は CORS を許可しているので、`/reading` の書斎でもそのまま使える。
+
 ### 管理画面の保護
 
 `/admin*` は Cloudflare Access に加え、Worker の `access.ts` が `Cf-Access-Jwt-Assertion` を JWKS で再検証する。チームドメインや AUD が未設定なら拒否する（fail-closed）。Access の設定漏れやドメイン移行があっても管理画面は開かない。状態を変える要求には Hono の `csrf()` で同一オリジンを要求する。

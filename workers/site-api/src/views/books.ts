@@ -15,10 +15,13 @@ export const renderBookForm = (opts: {
   action: string;
   submitLabel: string;
   book?: Partial<Book>;
+  categories: string[];
+  showAll?: boolean;
 }) => {
   const b = opts.book ?? {};
   return html`
 		<form method="POST" action="${opts.action}">
+			${b.cover_url ? html`<img class="cover-preview" src="${b.cover_url}" alt="" />` : ""}
 			<div class="field">
 				<span class="field-num">01</span>
 				<div class="field-body">
@@ -36,20 +39,6 @@ export const renderBookForm = (opts: {
 			<div class="field">
 				<span class="field-num">03</span>
 				<div class="field-body">
-					<label>Kind</label>
-					<select name="kind">
-						${KIND_OPTIONS.map(
-              ([v, label]) =>
-                html`<option value="${v}" ${b.kind === v ? "selected" : ""}>
-									${label}
-								</option>`,
-            )}
-					</select>
-				</div>
-			</div>
-			<div class="field">
-				<span class="field-num">04</span>
-				<div class="field-body">
 					<label>Status</label>
 					<select name="status">
 						${STATUS_OPTIONS.map(
@@ -59,6 +48,22 @@ export const renderBookForm = (opts: {
 								</option>`,
             )}
 					</select>
+				</div>
+			</div>
+			<div class="field">
+				<span class="field-num">04</span>
+				<div class="field-body">
+					<label>Category</label>
+					<input
+						type="text"
+						name="category"
+						list="categories"
+						autocomplete="off"
+						value="${b.category ?? ""}"
+					/>
+					<datalist id="categories">
+						${opts.categories.map((category) => html`<option value="${category}"></option>`)}
+					</datalist>
 				</div>
 			</div>
 			<div class="field">
@@ -79,22 +84,24 @@ export const renderBookForm = (opts: {
 			<div class="field">
 				<span class="field-num">06</span>
 				<div class="field-body">
-					<label>Category</label>
-					<input type="text" name="category" autocomplete="off" value="${b.category ?? ""}" />
+					<label>Note</label>
+					<textarea name="note" placeholder="(optional)">${b.note ?? ""}</textarea>
 				</div>
 			</div>
+			<details class="more-fields" ${opts.showAll ? "open" : ""}>
+				<summary>その他の項目</summary>
 			<div class="field">
 				<span class="field-num">07</span>
 				<div class="field-body">
-					<label>ISBN</label>
-					<input type="text" name="isbn" autocomplete="off" value="${b.isbn ?? ""}" />
+					<label>Cover URL</label>
+					<input type="text" name="cover_url" autocomplete="off" value="${b.cover_url ?? ""}" />
 				</div>
 			</div>
 			<div class="field">
 				<span class="field-num">08</span>
 				<div class="field-body">
-					<label>Cover URL</label>
-					<input type="text" name="cover_url" autocomplete="off" value="${b.cover_url ?? ""}" />
+					<label>ISBN</label>
+					<input type="text" name="isbn" autocomplete="off" value="${b.isbn ?? ""}" />
 				</div>
 			</div>
 			<div class="field">
@@ -114,24 +121,32 @@ export const renderBookForm = (opts: {
 			<div class="field">
 				<span class="field-num">11</span>
 				<div class="field-body">
-					<label>Started On</label>
-					<input type="date" name="started_on" value="${b.started_on ?? ""}" />
+					<label>Kind</label>
+					<select name="kind">
+						${KIND_OPTIONS.map(
+              ([v, label]) =>
+                html`<option value="${v}" ${b.kind === v ? "selected" : ""}>
+									${label}
+								</option>`,
+            )}
+					</select>
 				</div>
 			</div>
 			<div class="field">
 				<span class="field-num">12</span>
 				<div class="field-body">
-					<label>Finished On</label>
-					<input type="date" name="finished_on" value="${b.finished_on ?? ""}" />
+					<label>Started On</label>
+					<input type="date" name="started_on" value="${b.started_on ?? ""}" />
 				</div>
 			</div>
 			<div class="field">
 				<span class="field-num">13</span>
 				<div class="field-body">
-					<label>Note</label>
-					<textarea name="note" placeholder="(optional)">${b.note ?? ""}</textarea>
+					<label>Finished On</label>
+					<input type="date" name="finished_on" value="${b.finished_on ?? ""}" />
 				</div>
 			</div>
+			</details>
 			<div class="submit-row">
 				<button type="submit">${opts.submitLabel}</button>
 			</div>

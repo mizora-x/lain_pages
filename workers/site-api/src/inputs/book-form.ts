@@ -1,4 +1,5 @@
 import type { NewBook } from "../data/books";
+import { type BookDraft, toIsbn13 } from "../services/lookup-book";
 
 const KINDS = new Set(["book", "article"]);
 export const STATUSES = new Set(["to_read", "reading", "done"]);
@@ -25,5 +26,23 @@ export const parseBookForm = (formData: FormData): Partial<NewBook> => {
     note: str("note"),
     started_on: str("started_on"),
     finished_on: str("finished_on"),
+  };
+};
+
+// Fields the bookmarklet passes in the query of /admin/books/new. Anyone can craft such a link,
+// so only https URLs get into the form.
+export const parseBookDraft = (query: Record<string, string>): BookDraft => {
+  const str = (key: string) => query[key]?.trim() || null;
+  const httpsUrl = (key: string) => {
+    const value = str(key);
+    return value && URL.canParse(value) && new URL(value).protocol === "https:" ? value : null;
+  };
+  return {
+    title: str("title") ?? "",
+    author: str("author"),
+    publisher: str("publisher"),
+    isbn: toIsbn13(query.isbn ?? ""),
+    cover_url: httpsUrl("cover_url"),
+    amazon_url: httpsUrl("amazon_url"),
   };
 };

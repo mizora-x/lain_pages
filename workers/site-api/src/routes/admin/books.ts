@@ -2,12 +2,15 @@ import { type Context, Hono } from "hono";
 import {
   createBook,
   deleteBook,
+  findSameBook,
   getBook,
   getBooks,
+  getCategories,
   type NewBook,
   updateBook,
 } from "../../data/books";
-import { parseBookForm, STATUSES } from "../../inputs/book-form";
+import { parseBookDraft, parseBookForm, STATUSES } from "../../inputs/book-form";
+import { lookupBook } from "../../services/lookup-book";
 import { renderAdminBooks, renderEditBook, renderNewBook } from "../../views/admin-books";
 
 const admin = new Hono<{ Bindings: Env }>();
@@ -18,9 +21,27 @@ admin.get("/books", async (c) => {
   return c.html(renderAdminBooks(books));
 });
 
-admin.get("/books/new", (c) => {
+// `q` is what the user typed or pasted; the bookmarklet sends the fields themselves instead.
+// Either way this only fills in the form, and nothing is saved until it is submitted.
+admin.get("/books/new", async (c) => {
+  const query = c.req.query();
+  const source = query.q?.trim() ?? "";
+  const draft = source ? await lookupBook(source) : parseBookDraft(query);
+  const hasDraft = Object.values(draft).some(Boolean);
+  const [categories, sameBook] = await Promise.all([
+    getCategories(c.env.DB),
+    hasDraft ? findSameBook(c.env.DB, draft) : null,
+  ]);
   c.header("Cache-Control", "no-store");
-  return c.html(renderNewBook());
+  return c.html(
+    renderNewBook({
+      source,
+      draft,
+      categories,
+      sameBook,
+      newBookUrl: new URL("/admin/books/new", c.req.url).href,
+    }),
+  );
 });
 
 admin.post("/books", async (c) => {
@@ -28,8 +49,8 @@ admin.post("/books", async (c) => {
   const input = parseBookForm(formData);
   if (!input.title) return c.json({ error: "title is required" }, 400);
   try {
-    const book = await createBook(c.env.DB, input as NewBook);
-    return c.redirect(`/admin/books/${book.id}/edit`);
+    await createBook(c.env.DB, input as NewBook);
+    return c.redirect("/admin/books");
   } catch (error) {
     console.error("Book creation failed", error);
     return c.json({ error: "Failed to save book" }, 500);
@@ -41,7 +62,7 @@ admin.get("/books/:id{[0-9]+}/edit", async (c) => {
   const book = await getBook(c.env.DB, id);
   if (!book) return c.notFound();
   c.header("Cache-Control", "no-store");
-  return c.html(renderEditBook(book));
+  return c.html(renderEditBook(book, await getCategories(c.env.DB)));
 });
 
 admin.post("/books/:id{[0-9]+}", async (c) => {

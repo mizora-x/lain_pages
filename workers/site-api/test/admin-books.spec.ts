@@ -31,7 +31,34 @@ describe("admin books pages", () => {
     expect(body).toContain('name="status"');
   });
 
-  it("POST /admin/books creates a book and redirects to its edit page", async () => {
+  it("GET /admin/books/new fills the form from the bookmarklet's query", async () => {
+    const query = new URLSearchParams({
+      title: "テスト自動化実践ガイド",
+      author: "末村 拓也",
+      isbn: "978-4798172811",
+      cover_url: "https://m.media-amazon.com/images/I/81RoRTITzOL._SL1500_.jpg",
+      amazon_url: "javascript:alert(1)",
+    });
+    const body = await (await SELF.fetch(`http://example.com/admin/books/new?${query}`)).text();
+    expect(body).toContain('value="テスト自動化実践ガイド"');
+    expect(body).toContain('value="末村 拓也"');
+    expect(body).toContain('value="9784798172811"');
+    expect(body).toContain('src="https://m.media-amazon.com/images/I/81RoRTITzOL._SL1500_.jpg"');
+    expect(body).not.toContain("javascript:alert(1)");
+  });
+
+  it("GET /admin/books/new warns about a book that is already on the shelf", async () => {
+    await env.DB.prepare(
+      "INSERT INTO books (id, title, isbn, category) VALUES (7, '登録済みの本', '9784798172811', '情報技術')",
+    ).run();
+    const body = await (
+      await SELF.fetch("http://example.com/admin/books/new?title=別の題&isbn=9784798172811")
+    ).text();
+    expect(body).toContain('<a href="/admin/books/7/edit">登録済みの本</a>');
+    expect(body).toContain('<option value="情報技術">');
+  });
+
+  it("POST /admin/books creates a book and redirects to the list", async () => {
     const fd = new FormData();
     fd.append("title", "新しい本");
     fd.append("author", "著者A");
@@ -45,8 +72,7 @@ describe("admin books pages", () => {
       redirect: "manual",
     });
     expect(res.status).toBe(302);
-    const location = res.headers.get("location") ?? "";
-    expect(location).toMatch(/^\/admin\/books\/\d+\/edit$/);
+    expect(res.headers.get("location")).toBe("/admin/books");
 
     const list = await (await SELF.fetch("http://example.com/admin/books")).text();
     expect(list).toContain("新しい本");
