@@ -1,0 +1,30 @@
+.lx-missing .lx-desktop {
+  height: 100svh;
+  min-height: 560px;
+}
+
+.lx-missing-title {
+  flex: 1;
+  padding-left: 4px;
+  font-size: 11px;
+}
+
+.lx-missing .lx-console {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.lx-missing .lx-console a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 0;
+}
+
+.lx-missing-home {
+  color: #caf3b8;
+  border-bottom: 1px solid #69815c;
+}
+
+.lx-missing .lx-console a:hover .lx-missing-home {
+  border-color: #caf3b8;
+}
