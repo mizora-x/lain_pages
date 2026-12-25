@@ -84,10 +84,17 @@ export interface SpineDesign {
 // Space the author block, seal and padding take from a spine's height.
 const SPINE_FOOT = 100;
 
-export function designSpine(book: Book, scale: number): SpineDesign {
+const MIN_SPINE_HEIGHT = 238;
+export const MAX_SPINE_HEIGHT = 278;
+
+export function designSpine(book: Book, scale: number, fixedHeight?: number): SpineDesign {
   const seed = book.title.length;
   const [background, foreground] = CLOTHS[(seed + book.id * 3) % CLOTHS.length];
-  const height = Math.round((238 + ((seed * 7 + book.id * 13) % 40)) * scale);
+  const height = Math.round(
+    (fixedHeight ??
+      MIN_SPINE_HEIGHT + ((seed * 7 + book.id * 13) % (MAX_SPINE_HEIGHT - MIN_SPINE_HEIGHT))) *
+      scale,
+  );
   const fitted = fitSpineTitle(spineTitle(book.title), height - SPINE_FOOT);
   const width = Math.round(fitted.font * 1.3 * fitted.lines) + 14 + ((seed + book.id) % 7);
   return { background, foreground, width, height, title: fitted.text, font: fitted.font };

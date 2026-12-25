@@ -1,5 +1,5 @@
 import type { Book } from "@/data/books";
-import { designSpine, isFaceOut, type SpineDesign } from "./theme";
+import { designSpine, isFaceOut, MAX_SPINE_HEIGHT, type SpineDesign } from "./theme";
 
 export type Aspects = Record<number, number>;
 
@@ -27,7 +27,8 @@ export interface ShelfRow {
 }
 
 const GAP = 3;
-const FACE_GAP = 12;
+const READING_GAP = 6;
+const READING_HEIGHT = 258;
 const GROUP_GAP = 26;
 const DEFAULT_ASPECT = 0.7;
 const LEAN_DEGREES = 6;
@@ -37,38 +38,48 @@ const COMPACT_BUDGET = 560;
 const aspectOf = (book: Book, aspects: Aspects) =>
   Math.min(1.05, Math.max(0.5, aspects[book.id] ?? DEFAULT_ASPECT));
 
-// Books being read get their own shelf, covers forward, split into as few rows
-// as keep the covers a readable size.
-function layoutReading(books: Book[], budget: number, aspects: Aspects): ShelfRow[] {
-  const [min, max] = budget < COMPACT_BUDGET ? [128, 170] : [176, 236];
-  const chunk = (rowCount: number) => {
-    const size = Math.ceil(books.length / rowCount);
-    return Array.from({ length: Math.ceil(books.length / size) }, (_, i) =>
-      books.slice(i * size, (i + 1) * size),
-    );
-  };
-  const fitHeight = (row: Book[]) =>
-    (budget - FACE_GAP * (row.length - 1)) /
-    row.reduce((sum, book) => sum + aspectOf(book, aspects), 0);
+const scaleFor = (budget: number) => (budget < COMPACT_BUDGET ? 0.88 : 1);
+// Every shelf is as tall as the tallest possible book, so the boards sit evenly.
+const rowHeight = (budget: number) => Math.round(MAX_SPINE_HEIGHT * scaleFor(budget));
 
-  let rows = chunk(1);
-  for (let count = 2; count <= books.length; count++) {
-    if (Math.min(...rows.map(fitHeight)) >= min) break;
-    rows = chunk(count);
-  }
-  const height = Math.floor(Math.min(max, ...rows.map(fitHeight)));
-  return rows.map((row, rowIndex) => {
-    const items = row.map((book, i): ShelfItem => {
-      const width = Math.floor(height * aspectOf(book, aspects));
-      return { type: "face", book, width, height, marginLeft: i ? FACE_GAP : 0 };
-    });
-    return {
-      items,
-      height,
-      width: items.reduce((sum, item) => sum + item.width + item.marginLeft, 0),
-      plates: rowIndex === 0 ? [{ label: "読書中", count: books.length, left: 0 }] : [],
-    };
+// Turns as many books as fit cover-forward, from the left; the rest stay
+// spine-out. Null when not even one cover fits next to the other spines.
+function fitReadingRow(books: Book[], budget: number, aspects: Aspects): ShelfRow | null {
+  const items: ShelfItem[] = books.map((book, i) => {
+    const spine = designSpine(book, scaleFor(budget), READING_HEIGHT);
+    const marginLeft = i ? READING_GAP : 0;
+    const { width, height } = spine;
+    return { type: "spine", book, spine, width, height, marginLeft, lean: 0 };
   });
+  let width = items.reduce((sum, item) => sum + item.width + item.marginLeft, 0);
+  let faces = 0;
+  for (const [i, { book, height, width: spineWidth, marginLeft }] of items.entries()) {
+    const faceWidth = Math.round(height * aspectOf(book, aspects));
+    if (width - spineWidth + faceWidth > budget) break;
+    width += faceWidth - spineWidth;
+    items[i] = { type: "face", book, width: faceWidth, height, marginLeft };
+    faces++;
+  }
+  return faces ? { items, plates: [], height: rowHeight(budget), width } : null;
+}
+
+// Books being read get their own shelf at the same scale as the ones below,
+// split evenly into as few rows as leave every row at least one cover.
+function layoutReading(books: Book[], budget: number, aspects: Aspects): ShelfRow[] {
+  for (let count = 1; count <= books.length; count++) {
+    const size = Math.ceil(books.length / count);
+    const rows: ShelfRow[] = [];
+    for (let i = 0; i < books.length; i += size) {
+      const row = fitReadingRow(books.slice(i, i + size), budget, aspects);
+      if (!row) break;
+      rows.push(row);
+    }
+    if (rows.length === Math.ceil(books.length / size)) {
+      rows[0].plates.push({ label: "読書中", count: books.length, left: 0 });
+      return rows;
+    }
+  }
+  return [];
 }
 
 function groupByCategory(books: Book[]): Map<string, Book[]> {
@@ -97,7 +108,7 @@ function leanLast(row: ShelfRow, budget: number) {
 }
 
 function layoutCategories(books: Book[], budget: number, aspects: Aspects): ShelfRow[] {
-  const scale = budget < COMPACT_BUDGET ? 0.88 : 1;
+  const scale = scaleFor(budget);
   const rows: ShelfRow[] = [];
   let row: ShelfRow | undefined;
 
@@ -111,7 +122,7 @@ function layoutCategories(books: Book[], budget: number, aspects: Aspects): Shel
       const faceOut = isFaceOut(book) && (remaining >= faceWidth || remaining < spine.width);
       const width = faceOut ? Math.min(faceWidth, budget) : spine.width;
       if (!row || remaining < width) {
-        row = { items: [], plates: [], height: 0, width: 0 };
+        row = { items: [], plates: [], height: rowHeight(budget), width: 0 };
         rows.push(row);
       }
       const marginLeft = row.items.length ? gap : 0;
@@ -122,7 +133,6 @@ function layoutCategories(books: Book[], budget: number, aspects: Aspects): Shel
           : { type: "spine", book, width, height: spine.height, marginLeft, spine, lean: 0 },
       );
       row.width += marginLeft + width;
-      row.height = Math.max(row.height, spine.height);
     });
   }
   for (const each of rows) leanLast(each, budget);
