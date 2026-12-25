@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { Zen_Kaku_Gothic_New, Zen_Old_Mincho } from "next/font/google";
 import type { ReactNode } from "react";
+import { pageMetadata } from "@/lib/metadata";
 import "./reading.css";
 
 const zenOldMincho = Zen_Old_Mincho({
@@ -15,10 +15,11 @@ const zenKaku = Zen_Kaku_Gothic_New({
   weight: ["400", "500", "700"],
 });
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "読書記録",
   description: "本棚に並んだ読書記録。",
-};
+  path: "/reading/",
+});
 
 export default function ReadingLayout({ children }: { children: ReactNode }) {
   return <div className={`${zenOldMincho.variable} ${zenKaku.variable}`}>{children}</div>;

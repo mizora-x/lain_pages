@@ -21,9 +21,13 @@ bun run check          # Biome（フロント・共有型・スクリプト・Wo
 bun run typecheck      # フロントの型
 bun run check:worker   # Worker 本体とテストの型 + Vitest
 bun run build          # 静的書き出し → out/
-bun run check:export   # out/ の資材パスと、Next の中間生成物が混ざっていないことを確認
+bun run check:export   # out/ の資材パス・OGP・404.html と、Next の中間生成物が混ざっていないことを確認
 bun run format         # 整形（生成された Worker 型定義と CSS は対象外）
 ```
+
+### OGP 画像の更新
+
+`src/app/**/opengraph-image.jpg` は `scripts/ogp/template.html` を 1200×630 で撮った静的画像。変更するときはリポジトリのルートを `python3 -m http.server 8123` で配信し、`http://localhost:8123/scripts/ogp/template.html?page=home`（`reading` / `diary`）を 1200×630・等倍で開いて JPEG で保存する。代替テキストは隣の `opengraph-image.alt.txt`（末尾に改行を入れない）。
 
 ビルド中の Google Fonts 取得は時々タイムアウトする。`scripts/build-network.mjs` がホストごとの同時接続数を絞っているが、それでも失敗したら再実行する。
 

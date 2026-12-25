@@ -36,6 +36,8 @@ Worker が外に出す JSON は `shared/types/` で型を共有したエンド�
 - `output: "export"` で `out/` に静的書き出しする。`distDir` は指定しないので、dev・build とも中間生成物は `.next/` に入る。`scripts/check-export.mjs` が `out/` の資材パスと、中間生成物が混ざっていないことを検査する。
 - 写真日記と読書記録はビルドを介さず、ブラウザから Worker API を取得する（管理画面で追加した内容がすぐ反映される）。
 - API のベース URL は `NEXT_PUBLIC_DIARY_API`（既定 `https://api.mizora.dev`）。
+- 共有時の表示（OGP / Twitter カード）は `src/lib/metadata.ts` の `pageMetadata()` で各ページに付ける。クライアントコンポーネントのページは `layout.tsx` から export する。画像は各ルートの `opengraph-image.jpg`（1200×630 の静的ファイル）。生成元は `scripts/ogp/template.html` で、ビルド時の動的生成はしない。
+- 存在しない URL には `src/app/not-found.tsx` から書き出した `out/404.html` を Cloudflare Pages が 404 で返す。見た目は `/` のデスクトップの部品を使う。
 - 静的資材はルート相対パス（`/assets/...`, `/music/...`）で参照する。GitHub Pages 用のサブパス設定は廃止した。
 
 ## Worker（`workers/site-api/`）
@@ -78,5 +80,4 @@ src/
 2. **API 取得の共通化。** `/diary` と `/reading` がそれぞれ fetch している。ベース URL・エラー処理・最低限のレスポンス検証を共通化し、環境変数名を実態に合わせて `NEXT_PUBLIC_SITE_API` にする。開発時のデータ源も、`/diary` だけモックという非対称をやめ、明示的なフラグで切り替える。
 3. **写真のページング。** `/api/diary` は最新 50 件まで。`posted_on` + `id` のカーソルで過去分を辿れるようにする。
 4. **Worker の依存管理。** `workers/site-api` は `bun.lockb` で Dependabot の対象外。テキスト形式の `bun.lock` に揃えて Dependabot に追加する（またはルートの workspace に統合する）。
-5. **ルートの metadata。** `metadataBase`・OGP・カスタム `not-found` が未整備。
-6. **CI を必須チェックにする。** GitHub の ruleset で `main` へのマージ条件にする。
+5. **CI を必須チェックにする。** GitHub の ruleset で `main` へのマージ条件にする。
