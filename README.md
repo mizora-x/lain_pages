@@ -8,7 +8,7 @@
 | --- | --- |
 | `/` | Linux デスクトップ風のプロフィール（雨音つき） |
 | `/diary` | 写真日記（コルクボード風） |
-| `/reading` | 読書記録（本棚風） |
+| `/reading` | 読書記録（three.js の夜の書斎。一覧表示もある） |
 
 以前あった `/blog`・`/text-delta`・`/fragments`・`/void`・`/tropical` は `archive/experiments` ブランチに退避している。戻すときは次のようにファイル単位で取り出す。
 

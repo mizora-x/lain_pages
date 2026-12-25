@@ -1,21 +1,3 @@
-@keyframes slidein {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes fadein {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes popin {
   from {
     transform: scale(0.96) translateY(6px);
@@ -323,6 +305,10 @@
   font-size: 10px;
   letter-spacing: 0.08em;
 }
+.reading-notice {
+  margin-top: 20px;
+  font-size: 13px;
+}
 .reading-empty {
   display: flex;
   flex-direction: column;
@@ -381,9 +367,6 @@
 .reading-book-card:hover {
   transform: translateY(-4px) rotate(-0.5deg);
   box-shadow: 3px 7px 0 #d6cbb9;
-}
-.reading-shelf-book:focus-visible {
-  transform: translateY(-12px);
 }
 .reading-dialog {
   margin: auto;
@@ -453,100 +436,4 @@
     animation: none !important;
     transition: none !important;
   }
-}
-
-.reading-spine {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px 5px 9px;
-  border: 0;
-  border-radius: 2px 4px 4px 2px;
-  background: var(--spine-background);
-  color: var(--spine-foreground);
-  box-shadow:
-    3px 1px 6px #0005,
-    inset 2px 0 2px #fff3,
-    inset -3px 0 3px #0002;
-  cursor: pointer;
-  transition: transform 180ms ease;
-}
-.reading-spine::after {
-  content: "";
-  position: absolute;
-  inset: 5px 3px;
-  border-top: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  opacity: 0.2;
-  pointer-events: none;
-}
-.reading-spine:hover {
-  transform: translateY(-14px);
-}
-.reading-spine-text {
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  gap: 3px;
-  overflow: hidden;
-}
-.reading-spine-title,
-.reading-spine-author {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: start;
-}
-.reading-spine-title {
-  font:
-    700 13px/1.25 var(--font-zen-kaku),
-    sans-serif;
-  letter-spacing: 0.035em;
-}
-.reading-spine-author {
-  font:
-    400 9px/1.2 var(--font-zen-kaku),
-    sans-serif;
-}
-.reading-spine-label {
-  flex-shrink: 0;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 6px 0 3px;
-  border: 1px solid #342d2540;
-  border-radius: 1px;
-  background: #faf5e8;
-  color: #342d25;
-  box-shadow: 0 1px 2px #0002;
-  font:
-    500 7px/1.2 var(--font-zen-kaku),
-    sans-serif;
-}
-.reading-spine-label > span:last-child {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.reading-spine-status {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: #9f8a65;
-}
-.reading-spine-status[data-status="reading"] {
-  background: #ad582e;
-}
-.reading-spine-status[data-status="done"] {
-  background: #4c604e;
 }

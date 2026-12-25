@@ -104,8 +104,9 @@ export function ReadingToolbar({
           />
         </label>
         <fieldset className="reading-view" aria-label="表示方法">
-          <button type="button" aria-pressed={view === "shelf"} onClick={() => onView("shelf")}>
-            <Library size={16} aria-hidden="true" />棚
+          <button type="button" aria-pressed={view === "study"} onClick={() => onView("study")}>
+            <Library size={16} aria-hidden="true" />
+            書斎
           </button>
           <button type="button" aria-pressed={view === "list"} onClick={() => onView("list")}>
             <List size={16} aria-hidden="true" />
@@ -117,11 +118,11 @@ export function ReadingToolbar({
   );
 }
 
-export function ReadingShelfCaption({ count, onRandom }: { count: number; onRandom: () => void }) {
+export function ReadingListCaption({ count, onRandom }: { count: number; onRandom: () => void }) {
   return (
     <div className="reading-shelf-caption">
       <output>
-        <span className="reading-section-number">01</span> 本棚をのぞく{" "}
+        <span className="reading-section-number">01</span> 蔵書一覧{" "}
         <span className="reading-result-count">/ {count}冊</span>
       </output>
       <button type="button" className="reading-random" disabled={count === 0} onClick={onRandom}>

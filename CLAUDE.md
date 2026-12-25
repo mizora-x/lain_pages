@@ -41,5 +41,6 @@ Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 22.23
 - Worker config lives only in `workers/site-api/cloudflare.config.ts`. `vitest.config.mts` imports its runtime settings but declares D1/R2 bindings by name; add new bindings to both.
 - `cf` D1 commands take the database ID, not the name, and have no `--file`; pass SQL as `--sql="$(cat file.sql)"`.
 - `/diary` uses mock data (`src/data/diary.ts`) in development; `/reading` always calls the API.
+- `/reading` builds a three.js study from the API data (`src/components/reading/study/`): `arrange.ts` places the books, `bookModel.ts` prints spines and covers, `room.ts` is the furniture and lights. Cover hosts without CORS get a cloth cover. Without WebGL the page falls back to the list.
 - Uploaded photos are resized in the browser to 2048px JPEG, which strips EXIF (including GPS). `taken_at` is extracted beforehand and stored as naive camera-local `YYYY-MM-DDTHH:MM:SS`; render it as-is.
 - `next build` fetches Google Fonts and occasionally times out; rerun before debugging.

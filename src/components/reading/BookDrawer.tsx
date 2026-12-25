@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "@/data/books";
-import { SANS, SERIF, STATUS_LABEL, stars } from "./theme";
+import { coverAt, SANS, SERIF, STATUS_LABEL, stars } from "./theme";
 
 const COVER_HEIGHT = 212;
 const DEFAULT_COVER_ASPECT = 0.66;
@@ -100,7 +100,7 @@ export function BookDrawer({ book, onClose }: { book: Book; onClose: () => void 
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 ref={imgRef}
-                src={book.coverUrl}
+                src={coverAt(book.coverUrl, 600)}
                 alt=""
                 className="w-full h-full object-cover"
                 onLoad={(e) => {
