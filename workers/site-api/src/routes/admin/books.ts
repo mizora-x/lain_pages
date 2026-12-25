@@ -88,7 +88,7 @@ const updateBookStatusOnly = async (c: Context<{ Bindings: Env }>) => {
   try {
     const book = await updateBook(c.env.DB, id, { status: status as NewBook["status"] });
     if (!book) return c.notFound();
-    return c.redirect("/admin/books");
+    return c.redirect(`/admin/books#book-${id}`);
   } catch (error) {
     console.error("Book status update failed", { id, error });
     return c.json({ error: "Failed to update status" }, 500);

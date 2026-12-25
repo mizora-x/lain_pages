@@ -17,7 +17,6 @@ describe("admin books pages", () => {
     expect(body).toContain("UNIXという考え方");
     expect(body).toContain("/admin/books/new");
     expect(body).toContain('href="/admin/books/1/edit"');
-    expect(body).toContain('action="/admin/books/1/delete"');
     expect(body).toContain('src="https://example.com/cover.jpg"');
     expect(body).toContain('action="/admin/books/1/status"');
   });
@@ -100,6 +99,7 @@ describe("admin books pages", () => {
     expect(body).toContain('value="編集対象"');
     expect(body).toContain('value="著者B"');
     expect(body).toContain('action="/admin/books/2"');
+    expect(body).toContain('action="/admin/books/2/delete"');
   });
 
   it("GET /admin/books/:id/edit returns 404 for an unknown id", async () => {
@@ -155,7 +155,7 @@ describe("admin books pages", () => {
       redirect: "manual",
     });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/admin/books");
+    expect(res.headers.get("location")).toBe("/admin/books#book-5");
 
     const edit = await (await SELF.fetch("http://example.com/admin/books/5/edit")).text();
     expect(edit).toContain('value="著者C"');

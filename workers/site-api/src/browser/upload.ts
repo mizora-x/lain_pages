@@ -1,7 +1,7 @@
 // Browser code for /admin/new. views/admin-posts.ts inlines it into the page through
 // the `?browser` import (see vite.config.mts).
 import exifr from "exifr";
-import { fitWithinMaxEdge, formatStamp, pad, toJpegName, toTakenAt } from "./photo";
+import { fitWithinMaxEdge, formatStamp, toJpegName, toTakenAt } from "./photo";
 
 const JPEG_QUALITY = 0.85;
 
@@ -35,16 +35,16 @@ function setSubmitting(submitting: boolean) {
 
 function createThumb(item: Item, index: number) {
   const card = document.createElement("div");
-  card.className = "thumb";
+  card.className = "frame";
 
   const number = document.createElement("span");
-  number.className = "idx";
-  number.textContent = pad(index + 1);
+  number.className = "frame-no";
+  number.textContent = String(index + 1);
 
   const remove = document.createElement("button");
   remove.type = "button";
-  remove.className = "rm";
-  remove.setAttribute("aria-label", "remove");
+  remove.className = "frame-remove";
+  remove.setAttribute("aria-label", `${index + 1}枚目を外す`);
   remove.textContent = "×";
   remove.addEventListener("click", () => {
     URL.revokeObjectURL(item.url);
@@ -59,7 +59,7 @@ function createThumb(item: Item, index: number) {
 
   if (item.takenAt) {
     const stamp = document.createElement("span");
-    stamp.className = "exif";
+    stamp.className = "frame-stamp";
     stamp.textContent = formatStamp(item.takenAt);
     card.append(stamp);
   }
@@ -68,7 +68,6 @@ function createThumb(item: Item, index: number) {
 
 function render() {
   thumbs.replaceChildren(...items.map(createThumb));
-  thumbs.style.display = items.length ? "" : "none";
   count.textContent = String(items.length);
 }
 
@@ -100,7 +99,7 @@ function loadImage(file: File) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error(`cannot read ${file.name}`));
+      reject(new Error(`${file.name} を読み込めません`));
     };
     image.src = url;
   });
@@ -117,14 +116,14 @@ async function toResizedJpeg(file: File) {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
   );
-  if (!blob) throw new Error(`cannot convert ${file.name}`);
+  if (!blob) throw new Error(`${file.name} を変換できません`);
   return new File([blob], toJpegName(file.name), { type: "image/jpeg" });
 }
 
 async function submit() {
   const selected = [...items];
   const total = selected.length;
-  setProgress(4, `resizing 0/${total}`);
+  setProgress(4, `縮小中 0/${total}`);
 
   // Take the form's own fields as they are; only the file input is replaced by resized photos.
   const body = new FormData(form);
@@ -133,22 +132,22 @@ async function submit() {
     const jpeg = await toResizedJpeg(item.file);
     body.append("images", jpeg, jpeg.name);
     body.append("taken_at", item.takenAt);
-    setProgress(4 + Math.round(((i + 1) / total) * 66), `resizing ${i + 1}/${total}`);
+    setProgress(4 + Math.round(((i + 1) / total) * 66), `縮小中 ${i + 1}/${total}`);
   }
 
-  setProgress(78, "uploading…");
+  setProgress(78, "送信中…");
   const res = await fetch("/admin/posts", { method: "POST", body });
   if (!res.ok) {
     // 409 explains what to do about a submission that was already received.
     const message =
       res.status === 409
         ? ((await res.json()) as { error: string }).error
-        : `upload failed: ${res.status}`;
+        : `投稿できませんでした（${res.status}）。もう一度お試しください。`;
     setProgress(0, message);
     setSubmitting(false);
     return;
   }
-  setProgress(100, "done");
+  setProgress(100, "投稿しました");
   window.location.assign("/admin");
 }
 
@@ -181,14 +180,14 @@ dropzone.addEventListener("drop", (event) => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!items.length) {
-    setProgress(0, "select at least one image");
+    setProgress(0, "写真を1枚以上選んでください");
     return;
   }
   setSubmitting(true);
   try {
     await submit();
   } catch (error) {
-    setProgress(0, `error: ${error instanceof Error ? error.message : error}`);
+    setProgress(0, `投稿できませんでした: ${error instanceof Error ? error.message : error}`);
     setSubmitting(false);
   }
 });
