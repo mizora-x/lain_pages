@@ -38,6 +38,6 @@
 		"skipLibCheck": true,
 		"types": ["node"]
 	},
-	"exclude": ["test"],
+	"exclude": ["test", "src/browser"],
 	"include": ["src/**/*.ts", "cloudflare.config.ts", ".cloudflare/types"]
 }

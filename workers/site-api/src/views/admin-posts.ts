@@ -1,7 +1,7 @@
 import { html, raw } from "hono/html";
+import uploadScript from "../browser/upload.ts?browser";
 import type { PostWithImages } from "../data/posts";
 import { layout } from "./layout";
-import { UPLOAD_SCRIPT } from "./upload-script";
 
 export const renderAdminPosts = (
   posts: PostWithImages[],
@@ -159,7 +159,7 @@ export const renderNewPost = (today: string) => {
 					<div id="upload-status"></div>
 				</form>
 				<script type="module">
-					${raw(UPLOAD_SCRIPT)};
+					${raw(uploadScript)}
 				</script>
 			`,
   });

@@ -48,9 +48,12 @@ Workers Builds の設定（Cloudflare ダッシュボード → Workers → `sit
 | Root directory | `workers/site-api` |
 | Build command | なし |
 | Deploy command | `npx cf deploy`（ビルドも行う） |
+| Preview command（`main` 以外のブランチ） | `npx cf workers versions create --dry-run`（ビルドと設定の検査だけで、アップロードしない） |
 | 環境変数 | `NODE_VERSION=22`（22.23 以上になること） |
 
 `wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
+
+Preview command は Settings → Builds の「プレビューのベース」にあり、新しいブランチの初回 push 時にブランチごとの設定へコピーされる。既存ブランチの分は、画面上部でブランチを選んで個別に変える。既定の `npx wrangler preview` は、このリポジトリでは「Unknown argument: preview」で失敗する。`--dry-run` を外すと Worker 名の照合で止まる。`npx cf previews deploy` なら実際のプレビューを作れるが、今の `cloudflare.config.ts` では本番の D1/R2 につながるので、使う前に `isPreview` で接続先を分ける。
 
 ## Worker のローカル開発
 
