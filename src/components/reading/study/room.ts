@@ -15,7 +15,7 @@ import {
 import { rainWindow } from "./rainWindow";
 
 type Point = [number, number, number];
-export type BookMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+export type BookMesh = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 
 const WINDOW = { x: 1.42, y: 1.62, w: 1.16, h: 1.02 };
 
@@ -637,7 +637,6 @@ export function buildRoom(
   const moon = new THREE.SpotLight("#6f9bd6", 7, 6, 0.75, 1, 1.4);
   moon.position.set(WINDOW.x + 0.1, 2.05, 0.03);
   moon.target.position.set(1, 0, 2.2);
-  const near = new THREE.PointLight("#ffe2c4", 0, 2.2, 1.6);
   scene.add(
     key,
     desk,
@@ -645,9 +644,8 @@ export function buildRoom(
     bounce,
     moon,
     moon.target,
-    near,
     new THREE.HemisphereLight("#8aa0c0", "#4a2f1c", 0.16),
   );
 
-  return { scene, meshes, bookMaterial, rain, near, caseLeft };
+  return { scene, meshes, bookMaterial, rain, caseLeft };
 }

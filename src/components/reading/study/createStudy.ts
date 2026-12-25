@@ -9,7 +9,7 @@ import type { Book } from "@/data/books";
 import { clothFor, coverAt } from "../theme";
 import { arrange } from "./arrange";
 import { type BookModel, buildLibrary, drawClothCover, loadCover } from "./bookModel";
-import { canvasTexture } from "./materials";
+import { canvasTexture, handLight } from "./materials";
 import { type BookMesh, buildRoom } from "./room";
 
 const FOV = 40;
@@ -18,6 +18,7 @@ const NEAR = 0.75;
 const IDLE_FRAME = 1000 / 24;
 const TAKE_SECONDS = 0.85;
 const RETURN_SECONDS = 0.6;
+const HAND_LIGHT = 0.3;
 const HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
 const { clamp, damp } = THREE.MathUtils;
@@ -47,7 +48,7 @@ interface Placed {
   /** 0 to 1: how far the book is pulled out under the pointer. */
   pull: number;
   from: { position: THREE.Vector3; quaternion: THREE.Quaternion } | null;
-  sheet: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> | null;
+  sheet: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshMatcapMaterial> | null;
 }
 
 // Broken or blinding pixels must not spread through the bloom.
@@ -128,7 +129,14 @@ export async function createStudy({
     cleanup.push(() => disposeScene(scene));
     const dimMaterial = bookMaterial.clone();
     dimMaterial.color.set("#2c2622");
-    cleanup.push(() => dimMaterial.dispose());
+    const matcap = handLight();
+    const handMaterial = new THREE.MeshMatcapMaterial({ map: bookMaterial.map, matcap });
+    let matches: Set<number> | null = null;
+    const shelfMaterial = ({ model }: Placed) =>
+      !matches || matches.has(model.book.id) ? bookMaterial : dimMaterial;
+    cleanup.push(() => {
+      for (const each of [dimMaterial, handMaterial, matcap]) each.dispose();
+    });
 
     // Photograph the lit room once and use it as its own bounce light. The
     // 8-bit target caps the glare of the lamps.
@@ -254,7 +262,7 @@ export async function createStudy({
       const { model, mesh } = each;
       const sheet = new THREE.Mesh(
         new THREE.PlaneGeometry(model.d - 0.0008, model.h - 0.0008),
-        new THREE.MeshStandardMaterial({ map: texture, roughness: 0.42 }),
+        new THREE.MeshMatcapMaterial({ map: texture, matcap }),
       );
       sheet.rotation.y = Math.PI / 2;
       sheet.position.set(model.t / 2 + 0.0004, 0, -0.0004);
@@ -305,6 +313,12 @@ export async function createStudy({
       wake();
     };
 
+    // Room light near the shelf, hand light once the book has left it.
+    const lightBook = (each: Placed) => {
+      const inHand = each.held > HAND_LIGHT;
+      each.mesh.material = inHand ? handMaterial : shelfMaterial(each);
+      if (each.sheet) each.sheet.visible = inHand;
+    };
     const hand = new THREE.Vector3();
     const turn = new THREE.Quaternion();
     const holdBook = (each: Placed, dt: number) => {
@@ -331,6 +345,7 @@ export async function createStudy({
       mesh.position.z += Math.sin(Math.min(1, each.held * 2) * Math.PI) * 0.08;
       mesh.quaternion.slerpQuaternions(quaternion, turn, ease(clamp(each.held * 1.3 - 0.3, 0, 1)));
       mesh.castShadow = each.held < 0.35;
+      lightBook(each);
     };
     const settleBook = (each: Placed, dt: number) => {
       const { mesh, position, quaternion, from } = each;
@@ -340,6 +355,7 @@ export async function createStudy({
         const k = ease(each.held);
         mesh.position.lerpVectors(position, from.position, k);
         mesh.quaternion.slerpQuaternions(quaternion, from.quaternion, k);
+        lightBook(each);
         if (each.held > 0) return;
         each.from = null;
         each.pull = 0;
@@ -467,8 +483,6 @@ export async function createStudy({
         if (each === current) holdBook(each, dt);
         else settleBook(each, dt);
       }
-      room.near.intensity = current ? ease(current.held) * 1.5 : 0;
-      room.near.position.copy(camera.position).add(hand.set(0.35, 0.3, 0.05));
       room.rain.uniforms.time.value = calm ? 3 : now / 1000;
       composer.render();
     };
@@ -482,9 +496,8 @@ export async function createStudy({
     return {
       select,
       setMatches: (ids) => {
-        for (const [id, { mesh }] of placed) {
-          mesh.material = ids.has(id) ? bookMaterial : dimMaterial;
-        }
+        matches = ids;
+        for (const each of placed.values()) lightBook(each);
         wake();
       },
       dispose,
