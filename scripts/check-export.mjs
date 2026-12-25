@@ -16,6 +16,9 @@ for (const route of ["", "reading/", "diary/"]) {
       m[2],
     ]),
   );
+  // Crawlers may read only the start of the page, so nothing bulky belongs before these tags.
+  const ogpAt = html.indexOf('property="og:title"');
+  assert(ogpAt < 16_384, `${route || "/"}: OGP tags start at character ${ogpAt}`);
   assert.equal(meta.get("og:url"), `https://mizora.dev/${route}`, `${route || "/"}: og:url`);
   assert.equal(meta.get("twitter:card"), "summary_large_image", `${route || "/"}: twitter:card`);
   for (const name of ["og:title", "og:description", "twitter:title", "twitter:description"]) {
