@@ -27,6 +27,25 @@ export function canvasTexture(width: number, height: number, draw: Paint) {
   return t;
 }
 
+/**
+ * Light for a book in the hand, drawn as a lit sphere. A matcap depends only on
+ * the angle to the viewer, so no lamp in the room can burn the cover out.
+ */
+export function handLight() {
+  const texture = canvasTexture(256, 256, (g) => {
+    g.fillStyle = "#3a2f28";
+    g.fillRect(0, 0, 256, 256);
+    const glow = g.createRadialGradient(150, 84, 0, 128, 128, 150);
+    glow.addColorStop(0, "#d6cfc4");
+    glow.addColorStop(0.5, "#c4b8a8");
+    glow.addColorStop(1, "#5c4a3b");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, 256, 256);
+  });
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  return texture;
+}
+
 /** Wood grain running along U. */
 export function woodTexture(base: string, dark: string, light: string, seed = 7) {
   return canvasTexture(1024, 1024, (g, n) => {
