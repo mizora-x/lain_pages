@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DotGothic16 } from "next/font/google";
 import localFont from "next/font/local";
+import { SITE_URL } from "@/lib/metadata";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -22,6 +23,7 @@ const dotGothic16 = DotGothic16({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Locus Solus in Wired",
   description: "portfolios of the future",
 };
