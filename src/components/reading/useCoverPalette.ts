@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type CoverPalette, extractPalette } from "./coverPalette";
+import { coverAt } from "./theme";
 
 const paletteCache = new Map<string, Promise<CoverPalette | null>>();
 const SAMPLE_SIZE = 32;
@@ -37,7 +38,7 @@ function loadPalette(url: string): Promise<CoverPalette | null> {
       }
     };
     image.onerror = () => finish(null);
-    image.src = url;
+    image.src = coverAt(url, 160);
   });
   if (paletteCache.size >= 256) {
     const oldest = paletteCache.keys().next().value;

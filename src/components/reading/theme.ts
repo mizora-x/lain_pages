@@ -1,10 +1,5 @@
-import type { CSSProperties } from "react";
 import type { Book, BookStatus } from "@/data/books";
 
-export const SERIF = "var(--font-zen-old-mincho), serif";
-export const SANS = "var(--font-zen-kaku), sans-serif";
-
-export const STATUS_ORDER: BookStatus[] = ["reading", "to_read", "done"];
 export const STATUS_LABEL: Record<BookStatus, string> = {
   to_read: "積読",
   reading: "読書中",
@@ -19,55 +14,85 @@ const CLOTHS: [string, string][] = [
   ["#4a3a5c", "#e6dcc8"],
   ["#8a5a2a", "#fbeed6"],
   ["#2f2f36", "#ddd0bc"],
-  ["#9a6b3a", "#3a2a1c"],
+  ["#9a6b3a", "#2a1c12"],
   ["#5c2f42", "#f0d8c8"],
   ["#38534f", "#e8ddc6"],
 ];
 
-export function stars(n: number | null): string {
-  const r = n ?? 0;
-  return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r);
+export function stars(rating: number): string {
+  return "★★★★★".slice(0, rating) + "☆☆☆☆☆".slice(0, 5 - rating);
 }
 
-export function starBtnStyle(active: boolean, size: number): CSSProperties {
-  return {
-    width: size,
-    height: size,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    border: "none",
-    background: "transparent",
-    fontSize: Math.round(size * 0.85),
-    lineHeight: 1,
-    color: active ? "#c08a3e" : "rgba(61,38,24,.22)",
-  };
+export function bookLabel(book: Book): string {
+  return `${book.title}${book.author ? ` — ${book.author}` : ""} / ${STATUS_LABEL[book.status]}`;
 }
 
-export interface BookDeco {
-  bg: string;
-  fg: string;
-  w: number;
-  h: number;
+// Amazon image URLs carry their size in the name; ask for what is displayed
+// instead of the ~1500px original. Other hosts pass through unchanged.
+export function coverAt(url: string, size: number): string {
+  return url.replace(/\._S[LXY]\d+_\.(?=\w+$)/, `._SL${size}_.`);
 }
 
-// Title length stands in for a `pages` field the schema doesn't have.
-export function spineDeco(title: string, i: number): BookDeco {
-  const [bg, fg] = CLOTHS[(title.length + i * 3) % CLOTHS.length];
-  const w = 40 + ((title.length * 2 + i * 5) % 18);
-  const h = 196 + ((title.length * 7 + i * 13) % 46);
-  return { bg, fg, w, h };
+// Spines have room for the main title only: drop bracketed edition notes and
+// anything after a dash or colon. The full title stays in the label and dialog.
+export function spineTitle(title: string): string {
+  const bare = title
+    .replace(/\[[^\]]*\]|［[^］]*］|【[^】]*】|[(（][^)）]*[)）]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cut = bare.search(/\s*[―—〜～~]|\s[-－]|[:：]\s/);
+  const main = cut >= 6 ? bare.slice(0, cut) : bare;
+  return main || title;
 }
 
-export interface DecoratedBook extends Book {
-  dim: BookDeco;
-  faceOut: boolean;
-  faceW: number;
-  slotW: number;
+// Approximate advance width in em: full-width characters are 1, Latin about 0.58.
+function textUnits(text: string): number {
+  let units = 0;
+  for (const char of text) units += char.charCodeAt(0) < 0x2000 ? 0.58 : 1;
+  return units;
 }
 
-const DEFAULT_COVER_ASPECT = 0.66;
-// Roughly matches the old "every 5th book" rate, without the visible period.
+const SPINE_LINES = 2;
+const MAX_FONT = 14;
+const MIN_FONT = 11;
+
+function fitSpineTitle(title: string, length: number) {
+  const units = textUnits(title);
+  if (units * MAX_FONT <= length) return { text: title, font: MAX_FONT, lines: 1 };
+  // Wrapping never fills a line exactly, so leave a character and a half spare.
+  const capacity = (font: number) => (length / font - 1.5) * SPINE_LINES;
+  let font = MAX_FONT;
+  while (font > MIN_FONT && units > capacity(font)) font -= 0.5;
+  if (units <= capacity(font)) return { text: title, font, lines: SPINE_LINES };
+  let text = "";
+  for (const char of title) {
+    if (textUnits(text + char) > capacity(font) - 1) break;
+    text += char;
+  }
+  return { text: `${text.trimEnd()}…`, font, lines: SPINE_LINES };
+}
+
+export interface SpineDesign {
+  background: string;
+  foreground: string;
+  width: number;
+  height: number;
+  title: string;
+  font: number;
+}
+
+// Space the author block, seal and padding take from a spine's height.
+const SPINE_FOOT = 100;
+
+export function designSpine(book: Book, scale: number): SpineDesign {
+  const seed = book.title.length;
+  const [background, foreground] = CLOTHS[(seed + book.id * 3) % CLOTHS.length];
+  const height = Math.round((238 + ((seed * 7 + book.id * 13) % 40)) * scale);
+  const fitted = fitSpineTitle(spineTitle(book.title), height - SPINE_FOOT);
+  const width = Math.round(fitted.font * 1.3 * fitted.lines) + 14 + ((seed + book.id) % 7);
+  return { background, foreground, width, height, title: fitted.text, font: fitted.font };
+}
+
 const FACE_OUT_RATE = 0.2;
 
 // Scrambles a book id into [0, 1) so face-out picks look scattered rather
@@ -81,19 +106,6 @@ function hashUnit(id: number): number {
 
 // No curated "featured" flag in the schema, so face a pseudo-random ~1-in-5
 // covered books out, the same way a real shelf occasionally turns one forward.
-function isFeaturedFaceOut(book: Book): boolean {
+export function isFaceOut(book: Book): boolean {
   return !!(book.coverUrl && hashUnit(book.id) < FACE_OUT_RATE);
-}
-
-export function decorate(b: Book, aspects: Record<number, number> = {}): DecoratedBook {
-  const d = spineDeco(b.title, b.id);
-  const faceOut = isFeaturedFaceOut(b);
-  const faceW = Math.min(200, Math.round(d.h * (aspects[b.id] ?? DEFAULT_COVER_ASPECT)));
-  return {
-    ...b,
-    dim: d,
-    faceOut,
-    faceW,
-    slotW: (faceOut ? faceW : d.w) + 4,
-  };
 }

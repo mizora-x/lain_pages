@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DiaryEntry } from "@/data/diary";
 
 interface PhotoLightboxProps {
@@ -22,29 +22,42 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
     setPhotoIndex((i) => (i - 1 + entry.photos.length) % entry.photos.length);
   }, [entry.photos.length]);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (hasMultiple && e.key === "ArrowRight") goNext();
       if (hasMultiple && e.key === "ArrowLeft") goPrev();
     };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [onClose, hasMultiple, goNext, goPrev]);
-
-  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  }, [hasMultiple, goNext, goPrev]);
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: native dialog handles Escape through onCancel; click only dismisses the backdrop.
     <dialog
-      className="fixed inset-0 z-50 bg-stone-900/85 backdrop-blur-sm w-full h-full m-0 max-w-none max-h-none border-none p-0 flex flex-col items-center justify-center px-6 pt-16 pb-12 gap-3 open:flex"
-      open
-      onClick={onClose}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onClose();
+      ref={dialogRef}
+      aria-label={entry.title || entry.date}
+      onCancel={onClose}
+      className="fixed inset-0 z-50 bg-[#17110cf7] text-stone-200 backdrop:bg-transparent w-full h-dvh m-0 max-w-none max-h-none border-none p-0 flex flex-col items-center justify-center px-6 pt-16 pb-12 gap-3 open:flex"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       {(entry.title || entry.date) && (
-        <div className="text-stone-200 text-center max-w-[80vw]" onClick={stop} onKeyDown={stop}>
+        <div className="text-stone-200 text-center max-w-[80vw]">
           {entry.title && (
             <h2
               className="text-2xl md:text-3xl leading-tight"
@@ -53,13 +66,11 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
               {entry.title}
             </h2>
           )}
-          <p className="text-[0.65rem] tracking-[0.3em] uppercase text-stone-400 mt-1 font-mono">
-            {entry.date}
-          </p>
+          <p className="text-xs tracking-[0.2em] text-stone-300 mt-1 font-mono">{entry.date}</p>
         </div>
       )}
 
-      <div className="relative min-h-0" onClick={stop} onKeyDown={stop}>
+      <div className="relative min-h-0">
         <img
           src={photo.src}
           alt={photo.alt}
@@ -79,11 +90,8 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
         )}
         <button
           type="button"
-          onClick={(e) => {
-            stop(e);
-            onClose();
-          }}
-          className="absolute -top-9 right-0 text-stone-200 hover:text-white tracking-widest text-sm transition-colors"
+          onClick={onClose}
+          className="fixed top-3 right-3 md:top-5 md:right-6 z-60 p-3 text-stone-200 hover:text-white tracking-widest text-sm transition-colors"
         >
           [×] CLOSE
         </button>
@@ -92,10 +100,7 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
           <>
             <button
               type="button"
-              onClick={(e) => {
-                stop(e);
-                goPrev();
-              }}
+              onClick={goPrev}
               className="absolute left-2 top-1/2 -translate-y-1/2 z-60 text-stone-200 hover:text-white transition-colors bg-stone-900/60 p-3 rounded-sm"
               aria-label="previous photo"
             >
@@ -115,10 +120,7 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
             </button>
             <button
               type="button"
-              onClick={(e) => {
-                stop(e);
-                goNext();
-              }}
+              onClick={goNext}
               className="absolute right-2 top-1/2 -translate-y-1/2 z-60 text-stone-200 hover:text-white transition-colors bg-stone-900/60 p-3 rounded-sm"
               aria-label="next photo"
             >
@@ -144,8 +146,6 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
         <p
           className="max-w-[80vw] text-stone-200 text-lg md:text-xl leading-snug text-center"
           style={{ fontFamily: "var(--font-dot-gothic), sans-serif" }}
-          onClick={stop}
-          onKeyDown={stop}
         >
           {entry.description}
         </p>
@@ -155,8 +155,6 @@ export default function PhotoLightbox({ entry, initialPhotoIndex, onClose }: Pho
         <div
           className="text-stone-200 text-xl"
           style={{ fontFamily: "var(--font-dot-gothic), sans-serif" }}
-          onClick={stop}
-          onKeyDown={stop}
         >
           {photoIndex + 1} / {entry.photos.length}
         </div>

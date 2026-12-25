@@ -15,12 +15,10 @@ export default function DescriptionNote({
 }: DescriptionNoteProps) {
   return (
     <div
-      className="absolute z-40 pointer-events-none"
+      className="relative z-20 ml-auto -mt-4 mr-1 w-fit max-w-[75%] pointer-events-none"
       style={{
-        right: "0.5rem",
-        bottom: "0.25rem",
         transform: `rotate(${rotation}deg)`,
-        transformOrigin: "bottom right",
+        transformOrigin: "top right",
         filter: "drop-shadow(2px 4px 7px rgba(0,0,0,0.45))",
       }}
     >
@@ -34,7 +32,7 @@ export default function DescriptionNote({
         }}
       />
       <div
-        className="px-3 py-2.5 max-w-56"
+        className="px-3.5 py-2.5"
         style={{
           background: stickyColor,
           backgroundImage:
@@ -42,7 +40,7 @@ export default function DescriptionNote({
         }}
       >
         <p
-          className="text-lg leading-snug text-stone-800 wrap-break-words"
+          className="text-lg leading-snug text-stone-800 wrap-break-word"
           style={{ fontFamily: "var(--font-dot-gothic), sans-serif" }}
         >
           {description}

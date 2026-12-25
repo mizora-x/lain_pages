@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Background from "@/components/background/Background";
 import "./desktop.css";
@@ -9,6 +10,7 @@ import { DesktopAudio } from "./DesktopAudio";
 import { DesktopIcon } from "./DesktopIcon";
 
 export function LinuxDesktop() {
+  const router = useRouter();
   const [visible, setVisible] = useState(true);
   const [maximized, setMaximized] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -43,9 +45,11 @@ export function LinuxDesktop() {
     const value = command.trim();
     if (!value) return;
     const responses: Record<string, string> = {
-      help: "about · whoami · date · clear\n読書記録と写真日記は、デスクトップのアイコンから開けます。",
+      help: "reading   読書記録を開く\ndiary     写真日記を開く\nabout     プロフィール\nwhoami    ユーザー名\ndate      現在時刻\nclear     画面を消去",
       about: "mizora / 埼玉",
       whoami: "mizora",
+      reading: "読書記録を開いています…",
+      diary: "写真日記を開いています…",
       date: new Date().toLocaleString("ja-JP"),
     };
     if (value === "clear") setLines([]);
@@ -59,6 +63,7 @@ export function LinuxDesktop() {
             : `command not found: ${value}\n使えるコマンドは help で確認できます。`,
         ].slice(-40),
       );
+    if (value === "reading" || value === "diary") router.push(`/${value}`);
     setCommand("");
   }
   return (
@@ -105,15 +110,15 @@ export function LinuxDesktop() {
         <nav className="lx-icons" aria-label="デスクトップ">
           <button type="button" onClick={() => setVisible(true)}>
             <DesktopIcon kind="profile" />
-            プロフィール
+            <span className="lx-icon-label">プロフィール</span>
           </button>
           <Link href="/reading">
             <DesktopIcon kind="reading" />
-            読書記録
+            <span className="lx-icon-label">読書記録</span>
           </Link>
           <Link href="/diary">
             <DesktopIcon kind="diary" />
-            写真日記
+            <span className="lx-icon-label">写真日記</span>
           </Link>
         </nav>
         <div className="lx-wallpaper-mark" aria-hidden="true">

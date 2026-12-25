@@ -5,6 +5,7 @@ import {
   type ReadingView,
   type summarizeBooks,
 } from "./model";
+import { Seal } from "./Seal";
 import { STATUS_LABEL } from "./theme";
 
 type Summary = ReturnType<typeof summarizeBooks>;
@@ -37,9 +38,10 @@ export function ReadingHeader({ summary, year }: { summary: Summary; year: numbe
             </dd>
           </div>
           <div>
-            <dt>{year}年の読了</dt>
+            {/* Finish dates are optional; without any this year, a yearly count would read as 0. */}
+            <dt>{summary.finishedThisYear > 0 ? `${year}年の読了` : "読了した本"}</dt>
             <dd>
-              {summary.finishedThisYear}
+              {summary.finishedThisYear || summary.counts.done}
               <small>冊</small>
             </dd>
           </div>
@@ -121,9 +123,11 @@ export function ReadingShelfCaption({ count, onRandom }: { count: number; onRand
   return (
     <div className="reading-shelf-caption">
       <output>
-        <span className="reading-section-number">01</span> 本棚をのぞく{" "}
-        <span className="reading-result-count">/ {count}冊</span>
+        本棚をのぞく <span className="reading-result-count">{count}冊</span>
       </output>
+      <span className="reading-legend">
+        <Seal /> は読了の印
+      </span>
       <button type="button" className="reading-random" disabled={count === 0} onClick={onRandom}>
         <Shuffle size={15} aria-hidden="true" />
         偶然の一冊

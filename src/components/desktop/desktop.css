@@ -56,3 +56,10 @@
 @keyframes lx-jagged-b{0%,43%,57%,100%{opacity:0;transform:none}44%{opacity:1;transform:translateX(6px);clip-path:polygon(0 8%,100% 8%,100% 14%,0 14%,0 43%,100% 43%,100% 51%,0 51%,0 73%,100% 73%,100% 81%,0 81%)}47%{opacity:1;transform:translateX(-7px);clip-path:inset(53% 0 35% 0)}50%{opacity:.8;transform:translateX(4px) skewX(-5deg);clip-path:inset(17% 0 75% 0)}54%{opacity:1;transform:translateX(-5px);clip-path:inset(80% 0 13% 0)}}
 @media(max-width:700px){.lx-profile h1.lx-neon{padding:5px 0 8px}.lx-neon-echo{left:0}}
 @media(prefers-reduced-motion:reduce){.lx-neon-ink,.lx-neon-echo{animation:none}.lx-neon-echo{display:none}}
+
+/* Wallpaper lettering sits on open sky, clear of the pole and the rooftops. */
+.lx-wired .lx-wallpaper-mark{left:calc(50% - 292px);right:auto;bottom:17%;color:#78302fb3}
+.lx-wired .lx-wallpaper-mark small{color:#26332a;font-size:11px;letter-spacing:1px}
+.lx-wired .lx-wired-label{top:auto;bottom:32%;right:auto;left:calc(3% + 210px);color:#913b36}
+.lx-page .lx-help,.lx-profile-kicker{font-size:11px}
+@media(max-width:700px){.lx-wired .lx-wallpaper-mark{left:20px;bottom:215px}.lx-wired .lx-wired-label{display:none}}
