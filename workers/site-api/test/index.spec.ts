@@ -196,9 +196,12 @@ describe("photo-diary admin pages", () => {
     expect(body).toContain('name="title"');
     expect(body).toContain('name="images"');
     expect(body).toContain('name="posted_on"');
-    expect(body).toContain("canvas.toBlob"); // resize script present
-    expect(body).toContain("exifr"); // EXIF parser imported
-    expect(body).toContain('<script type="module">');
+    // The browser code is bundled into the page, with nothing loaded from a CDN.
+    const script = body.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1] ?? "";
+    expect(script).toContain(".toBlob("); // src/browser/upload.ts
+    expect(script).toContain("DateTimeOriginal"); // exifr
+    expect(script).not.toMatch(/^\s*import\b/m);
+    expect(body).not.toContain("esm.sh");
   });
 });
 

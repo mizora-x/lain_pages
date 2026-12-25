@@ -13,7 +13,7 @@
     "db:migrate:local": "cf d1 migrations apply dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local",
     "db:reset:local": "cf d1 raw dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local --sql=\"$(cat reset-dev.sql)\"",
     "db:seed:local": "cf d1 raw dd81fbf3-0394-43bf-bd1b-7c7e3a70b840 --local --sql=\"$(cat seed-dev.sql)\"",
-    "typecheck": "cf workers types && tsc --noEmit",
+    "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p src/browser/tsconfig.json",
     "typecheck:test": "tsc --noEmit -p test/tsconfig.json",
     "verify": "bun run typecheck && bun run typecheck:test && bun run test:run"
   },
@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
+    "exifr": "^7.1.3",
     "hono": "^4.12.16"
   }
 }
