@@ -208,6 +208,7 @@ describe("photo-diary admin pages", () => {
 describe("photo-diary write path", () => {
   it("POST /admin/posts persists title + taken_at and round-trips through /api/diary", async () => {
     const fd = new FormData();
+    fd.append("submission_key", crypto.randomUUID());
     fd.append("title", "via multipart");
     fd.append("caption", "captioned body");
     fd.append("posted_on", "2026-05-12");
@@ -264,6 +265,7 @@ describe("photo-diary write path", () => {
 
   it("POST /admin/posts with no images returns 400", async () => {
     const fd = new FormData();
+    fd.append("submission_key", crypto.randomUUID());
     fd.append("title", "no files");
     fd.append("caption", "");
     fd.append("posted_on", "2026-05-12");
@@ -277,6 +279,7 @@ describe("photo-diary write path", () => {
 
   it("DELETE /admin/posts/:id removes the post and its R2 objects", async () => {
     const fd = new FormData();
+    fd.append("submission_key", crypto.randomUUID());
     fd.append("title", "delete me");
     fd.append("caption", "");
     fd.append("posted_on", "2026-05-12");
@@ -308,6 +311,7 @@ describe("photo-diary write path", () => {
 
   it("POST /admin/posts/:id/delete (form fallback) redirects to /admin", async () => {
     const fd = new FormData();
+    fd.append("submission_key", crypto.randomUUID());
     fd.append("title", "delete via form");
     fd.append("caption", "");
     fd.append("posted_on", "2026-05-12");

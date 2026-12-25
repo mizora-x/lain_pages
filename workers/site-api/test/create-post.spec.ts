@@ -8,6 +8,7 @@ import { deletePost } from "../src/services/delete-post";
 afterEach(() => vi.restoreAllMocks());
 
 const input = (count = 2) => ({
+  submissionKey: crypto.randomUUID(),
   title: "new post",
   caption: "private caption",
   posted_on: "2026-09-14",
@@ -246,6 +247,7 @@ it("returns a generic 500 response and logs cleanup context without exposing for
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   const data = input(1);
   const form = new FormData();
+  form.append("submission_key", data.submissionKey);
   form.append("title", data.title);
   form.append("caption", data.caption);
   form.append("images", data.images[0].file);

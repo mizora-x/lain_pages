@@ -8,6 +8,7 @@ import { getPublishedPost } from "./published-post";
 
 afterEach(() => vi.restoreAllMocks());
 const input = () => ({
+  submissionKey: crypto.randomUUID(),
   title: "pending upload",
   caption: "caption",
   posted_on: "2026-09-14",

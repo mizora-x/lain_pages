@@ -139,7 +139,12 @@ async function submit() {
   setProgress(78, "uploading…");
   const res = await fetch("/admin/posts", { method: "POST", body });
   if (!res.ok) {
-    setProgress(0, `upload failed: ${res.status}`);
+    // 409 explains what to do about a submission that was already received.
+    const message =
+      res.status === 409
+        ? ((await res.json()) as { error: string }).error
+        : `upload failed: ${res.status}`;
+    setProgress(0, message);
     setSubmitting(false);
     return;
   }
