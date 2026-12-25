@@ -185,6 +185,7 @@ describe("photo-diary admin pages", () => {
     expect(body).toContain("/admin/new");
     expect(body).toContain("second title");
     expect(body).toContain('action="/admin/posts/2/delete"');
+    expect(body).toContain('src="/images/posts/2/0-bbb.jpg"');
   });
 
   it("GET /admin/new returns the upload form with title input and EXIF script", async () => {
