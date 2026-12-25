@@ -1,9 +1,18 @@
 import { Hono } from "hono";
 import { getPendingPostDeletions } from "../../data/post-deletions";
 import { getPendingUploads, getRecentPosts } from "../../data/posts";
-import { createPost, PostCreationError } from "../../services/create-post";
+import { createPost, PostConflictError, PostCreationError } from "../../services/create-post";
 import { deletePost, PostDeletionError } from "../../services/delete-post";
 import { renderAdminPosts, renderDeleteFailure, renderNewPost } from "../../views/admin-posts";
+
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+
+const CONFLICT_MESSAGES: Record<PostConflictError["reason"], string> = {
+  pending:
+    "同じ投稿を保存中です。少し待ってから再送してください。変わらない場合は、管理画面の「保存中・未完了の投稿」から削除してから再送してください。",
+  changed:
+    "この投稿は変更前の内容で保存済みです。管理画面で確認し、必要なら新しい投稿として作り直してください。",
+};
 
 const admin = new Hono<{ Bindings: Env }>();
 
@@ -18,11 +27,13 @@ admin.get("/", async (c) => {
 admin.get("/new", (c) => {
   const today = new Date().toISOString().slice(0, 10);
   c.header("Cache-Control", "no-store");
-  return c.html(renderNewPost(today));
+  return c.html(renderNewPost(today, crypto.randomUUID()));
 });
 
 admin.post("/posts", async (c) => {
   const formData = await c.req.formData();
+  const submissionKey = String(formData.get("submission_key") ?? "");
+  if (!UUID.test(submissionKey)) return c.json({ error: "invalid submission_key" }, 400);
   const title = String(formData.get("title") ?? "").trim();
   const caption = String(formData.get("caption") ?? "").trim();
   const today = new Date().toISOString().slice(0, 10);
@@ -40,9 +51,12 @@ admin.post("/posts", async (c) => {
   if (images.length === 0) return c.json({ error: "no images" }, 400);
 
   try {
-    const postId = await createPost(c.env, { title, caption, posted_on, images });
+    const postId = await createPost(c.env, { submissionKey, title, caption, posted_on, images });
     return c.json({ ok: true, id: postId });
   } catch (error) {
+    if (error instanceof PostConflictError) {
+      return c.json({ error: CONFLICT_MESSAGES[error.reason], id: error.postId }, 409);
+    }
     console.error(
       "Post creation failed",
       error instanceof PostCreationError

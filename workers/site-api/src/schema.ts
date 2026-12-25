@@ -19,10 +19,13 @@ export const posts = sqliteTable(
     publication_state: text("publication_state").notNull().default("published"),
     upload_token: text("upload_token"),
     upload_keys: text("upload_keys").notNull().default("[]"),
+    submission_key: text("submission_key"),
+    submission_digest: text("submission_digest"),
   },
   (table) => [
     index("idx_posts_feed").on(desc(table.posted_on), desc(table.id)),
     uniqueIndex("idx_posts_upload_token").on(table.upload_token),
+    uniqueIndex("idx_posts_submission_key").on(table.submission_key),
   ],
 );
 

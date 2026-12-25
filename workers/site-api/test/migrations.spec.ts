@@ -45,6 +45,17 @@ it("enforces image uniqueness, foreign keys, and cascading deletion", async () =
   expect(await db.select().from(postImages)).toEqual([]);
 });
 
+it("rejects a repeated submission key but allows existing posts without one", async () => {
+  const insert = (key: string | null) =>
+    env.DB.prepare("INSERT INTO posts (posted_on, submission_key) VALUES ('2026-09-13', ?)")
+      .bind(key)
+      .run();
+  await insert(null);
+  await insert(null);
+  await insert("same");
+  await expect(insert("same")).rejects.toThrow(/UNIQUE/);
+});
+
 it("keeps Drizzle columns, nullability, unique keys, and indexes aligned with migrated D1", async () => {
   for (const table of [posts, postImages, books, postDeletions]) {
     const config = getTableConfig(table);
@@ -122,13 +133,24 @@ it("upgrades a populated pre-0004 database to the same schema without changing u
   await applyD1Migrations(db, env.TEST_MIGRATIONS);
   const after = await snapshot();
   expect(after[0]).toEqual(before[0]);
-  expect(after[1].map(({ publication_state, upload_token, upload_keys, ...row }) => row)).toEqual(
-    before[1],
-  );
+  const addedColumns = [
+    "publication_state",
+    "upload_token",
+    "upload_keys",
+    "submission_key",
+    "submission_digest",
+  ];
+  expect(
+    after[1].map((row) =>
+      Object.fromEntries(Object.entries(row).filter(([name]) => !addedColumns.includes(name))),
+    ),
+  ).toEqual(before[1]);
   expect(after[1][0]).toMatchObject({
     publication_state: "published",
     upload_token: null,
     upload_keys: "[]",
+    submission_key: null,
+    submission_digest: null,
   });
   expect(after[2]).toEqual(before[2]);
   const schema = async (database: D1Database) =>

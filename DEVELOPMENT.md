@@ -82,6 +82,7 @@ DB 構造は `workers/site-api/migrations/*.sql` が正で、`src/schema.ts`（D
 | `0004_add_face_out.sql` / `0007_drop_face_out.sql` | 未使用列の追加と削除 |
 | `0005_add_post_deletions.sql` | 削除中の画像キーを保持する記録 |
 | `0006_add_post_upload_state.sql` | 公開状態・アップロード識別子・保存予定キー |
+| `0008_add_post_submission.sql` | 二重送信を防ぐ投稿キーと内容の照合値 |
 
 テストは `vitest.config.mts` の `readD1Migrations()` と `test/setup.ts` の `applyD1Migrations()` で同じ SQL を適用し、データだけ空にしてから各テストが投入する。検証データは migration に入れず、`seed-dev.sql`（写真用、R2 オブジェクトは別途必要）などに分ける。
 
@@ -104,7 +105,7 @@ bun run db:seed:local   # 任意。写真の検証データ（画像は別途ロ
 3. 0002/0003 のデータ投入済みかを確認する
 4. 実構造と履歴を突き合わせ、履歴の登録や未適用 SQL の実行手順を個別に決める
 
-履歴のない DB に一括適用すると、読書データの重複・表紙 URL の上書き・列追加エラーが起き得る。現行コードには 0005・0006 が必要。
+履歴のない DB に一括適用すると、読書データの重複・表紙 URL の上書き・列追加エラーが起き得る。現行コードには 0005・0006・0008 が必要。0008 は列と一意インデックスの追加だけで、適用前のコードもそのまま動くため、コードのデプロイより先に適用する。
 
 ## 管理画面の Cloudflare Access
 

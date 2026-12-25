@@ -8,6 +8,8 @@ import { cleanupPostImages, PostDeletionError } from "./delete-post";
 type Storage = Pick<Env, "DB" | "BUCKET">;
 type ImageInput = { file: File; takenAt: string | null };
 type CreatePostInput = {
+  // Identifies one form submission; resending it must not create a second post.
+  submissionKey: string;
   title: string;
   caption: string;
   posted_on: string;
@@ -28,12 +30,58 @@ export class PostCreationError extends Error {
   }
 }
 
+export class PostConflictError extends Error {
+  constructor(
+    readonly postId: number | undefined,
+    // "pending": the same submission is still being saved, or was interrupted.
+    // "changed": it was already published with different contents.
+    readonly reason: "pending" | "changed",
+  ) {
+    super("Submission already exists");
+    this.name = "PostConflictError";
+  }
+}
+
+// Image bytes are represented by name and size: enough to notice a swapped
+// photo without spending Worker CPU time hashing every upload.
+async function digestSubmission(input: CreatePostInput): Promise<string> {
+  const summary = JSON.stringify([
+    input.title,
+    input.caption,
+    input.posted_on,
+    input.images.map(({ file, takenAt }) => [file.name, file.size, takenAt]),
+  ]);
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(summary));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function resolveDuplicate(
+  db: ReturnType<typeof createDb>,
+  submissionKey: string,
+  digest: string,
+): Promise<number> {
+  const [existing] = await db
+    .select({
+      id: posts.id,
+      state: posts.publication_state,
+      digest: posts.submission_digest,
+    })
+    .from(posts)
+    .where(eq(posts.submission_key, submissionKey))
+    .limit(1);
+  // A missing row means the other attempt was just rolled back; sending again works.
+  if (existing?.state !== "published") throw new PostConflictError(existing?.id, "pending");
+  if (existing.digest !== digest) throw new PostConflictError(existing.id, "changed");
+  return existing.id;
+}
+
 export async function createPost(storage: Storage, input: CreatePostInput): Promise<number> {
   if (input.images.length === 0) throw new Error("No images");
   const db = createDb(storage.DB);
   let postId: number | undefined;
   const attemptedKeys: string[] = [];
   const uploadToken = crypto.randomUUID();
+  const submissionDigest = await digestSubmission(input);
   let plannedKeys: string[] = [];
   let publishing = false;
 
@@ -46,8 +94,13 @@ export async function createPost(storage: Storage, input: CreatePostInput): Prom
         posted_on: input.posted_on,
         publication_state: "pending",
         upload_token: uploadToken,
+        submission_key: input.submissionKey,
+        submission_digest: submissionDigest,
       })
+      // The unique index decides which of two simultaneous requests owns the post.
+      .onConflictDoNothing({ target: posts.submission_key })
       .returning({ id: posts.id });
+    if (!post) return await resolveDuplicate(db, input.submissionKey, submissionDigest);
     postId = post.id;
 
     plannedKeys = input.images.map(
@@ -101,6 +154,8 @@ export async function createPost(storage: Storage, input: CreatePostInput): Prom
     if (published.length === 0) throw new Error("Upload was removed before publication");
     return postId;
   } catch (cause) {
+    // The post belongs to another request, so there is nothing of ours to clean up.
+    if (cause instanceof PostConflictError) throw cause;
     const cleanupFailures: CleanupFailure[] = [];
     try {
       // Recover the ID if the initial insert committed but its response failed.

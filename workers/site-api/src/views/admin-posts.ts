@@ -91,7 +91,7 @@ export const renderDeleteFailure = (id: number) =>
     <p><a href="/admin">管理画面に戻る</a></p>`,
   });
 
-export const renderNewPost = (today: string) => {
+export const renderNewPost = (today: string, submissionKey: string) => {
   return layout({
     title: "new entry — photo-diary",
     section: "New Entry",
@@ -104,6 +104,7 @@ export const renderNewPost = (today: string) => {
 					method="POST"
 					enctype="multipart/form-data"
 				>
+					<input type="hidden" name="submission_key" value="${submissionKey}" autocomplete="off" />
 					<div class="field">
 						<span class="field-num">01</span>
 						<div class="field-body">

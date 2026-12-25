@@ -123,6 +123,7 @@ import exifr from "https://esm.sh/exifr@7";
 			}
 			setProgress(78, "uploading…");
 			const fd = new FormData();
+			fd.append("submission_key", form.elements.submission_key.value);
 			fd.append("title", form.elements.title.value);
 			fd.append("caption", form.elements.caption.value);
 			fd.append("posted_on", form.elements.posted_on.value);
@@ -131,6 +132,7 @@ import exifr from "https://esm.sh/exifr@7";
 				fd.append("taken_at", items[i].takenAt || "");
 			}
 			const res = await fetch("/admin/posts", { method: "POST", body: fd });
+			if (res.status === 409) { setProgress(0, (await res.json()).error); btn.disabled = false; return; }
 			if (!res.ok) { setProgress(0, "upload failed: " + res.status); btn.disabled = false; return; }
 			setProgress(100, "done");
 			const data = await res.json();
