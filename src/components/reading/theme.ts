@@ -35,9 +35,10 @@ export function stars(n: number | null): string {
 }
 
 // Amazon image URLs carry their size in the name; ask for what is displayed
-// instead of the ~1500px original. Other hosts pass through unchanged.
+// instead of the ~1500px original. Covers the admin page finds by ASIN also carry
+// "SCRM_", without which Amazon returns a thumbnail. Other hosts pass through unchanged.
 export function coverAt(url: string, size: number): string {
-  return url.replace(/\._S[LXY]\d+_\.(?=\w+$)/, `._SL${size}_.`);
+  return url.replace(/\._(SCRM_)?S[LXY]\d+_\.(?=\w+$)/, `._$1SL${size}_.`);
 }
 
 // Spines have room for the main title only: drop bracketed edition notes and

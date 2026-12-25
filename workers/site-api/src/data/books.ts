@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, isNotNull, or, sql } from "drizzle-orm";
 import { createDb } from "../db";
 import { books } from "../schema";
 
@@ -14,6 +14,36 @@ export const getBook = async (d1: D1Database, id: number): Promise<Book | null> 
   const db = createDb(d1);
   const [book] = await db.select().from(books).where(eq(books.id, id)).limit(1);
   return book ?? null;
+};
+
+export const getCategories = async (d1: D1Database): Promise<string[]> => {
+  const db = createDb(d1);
+  const rows = await db
+    .select({ category: books.category })
+    .from(books)
+    .where(isNotNull(books.category))
+    .groupBy(books.category)
+    .orderBy(desc(sql`count(*)`));
+  return rows.flatMap((row) => row.category ?? []);
+};
+
+export const findSameBook = async (
+  d1: D1Database,
+  book: Pick<Partial<NewBook>, "title" | "isbn" | "amazon_url">,
+): Promise<Book | null> => {
+  const db = createDb(d1);
+  const [same] = await db
+    .select()
+    .from(books)
+    .where(
+      or(
+        book.title ? eq(books.title, book.title) : undefined,
+        book.isbn ? eq(books.isbn, book.isbn) : undefined,
+        book.amazon_url ? eq(books.amazon_url, book.amazon_url) : undefined,
+      ),
+    )
+    .limit(1);
+  return same ?? null;
 };
 
 export const createBook = async (d1: D1Database, input: NewBook): Promise<Book> => {

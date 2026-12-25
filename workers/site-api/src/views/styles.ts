@@ -187,6 +187,21 @@ select {
 }
 select:focus { border-color: var(--accent); }
 
+.quick-add { margin-bottom: 2rem; padding: 1.25rem; background: var(--paper-2); }
+.quick-add label { display: block; font-size: 0.8rem; margin-bottom: 0.5rem; }
+.quick-add-row { display: flex; gap: 1rem; align-items: end; }
+.quick-add-row input { flex: 1; min-width: 0; }
+.quick-add-row button { flex-shrink: 0; padding: 0.75rem 1.25rem; }
+.notice { border-left: 3px solid var(--accent); padding-left: 1rem; margin: 0 0 1.5rem; }
+.notice a { color: var(--accent); }
+.cover-preview { display: block; height: 11rem; max-width: 100%; border: 1px solid var(--rule); }
+.more-fields summary { padding: 1.5rem 0; cursor: pointer; color: var(--muted); }
+.bookmarklet { margin-top: 3rem; font-size: 0.85rem; color: var(--muted); }
+.bookmarklet a {
+	display: inline-block; padding: 0.3rem 0.8rem; border: 1px solid var(--ink);
+	color: var(--ink); text-decoration: none; cursor: grab;
+}
+
 .books { list-style: none; margin: 0; padding: 0; }
 .books li {
 	display: grid;
