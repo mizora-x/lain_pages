@@ -1,46 +1,41 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Seal } from "./Seal";
-import type { ShelfItem } from "./shelfLayout";
-import { bookLabel } from "./theme";
+import { type DecoratedBook, STATUS_LABEL } from "./theme";
 import { useCoverPalette } from "./useCoverPalette";
 
-interface SpineButtonProps {
-  item: Extract<ShelfItem, { type: "spine" }>;
+export function SpineButton({
+  book,
+  onOpen,
+}: {
+  book: DecoratedBook;
   onOpen: (id: number) => void;
-}
-
-export function SpineButton({ item, onOpen }: SpineButtonProps) {
-  const { book, spine, lean, width, height, marginLeft } = item;
+}) {
   const { ref, palette } = useCoverPalette(book.coverUrl);
   return (
     <button
       ref={ref}
       type="button"
       onClick={() => onOpen(book.id)}
-      aria-label={bookLabel(book)}
-      title={bookLabel(book)}
-      className="shelf-book shelf-spine"
+      aria-label={`${book.title}${book.author ? ` — ${book.author}` : ""} / ${STATUS_LABEL[book.status]}`}
+      title={`${book.title}${book.author ? ` — ${book.author}` : ""}${book.category ? ` / ${book.category}` : ""}`}
+      className="reading-shelf-book reading-spine"
       style={
         {
-          width,
-          height,
-          marginLeft,
-          rotate: lean ? `${-lean}deg` : undefined,
-          "--spine-background": palette?.background ?? spine.background,
-          "--spine-foreground": palette?.foreground ?? spine.foreground,
-          "--spine-band": palette?.band,
-          "--spine-band-foreground": palette?.bandForeground,
+          width: book.dim.w,
+          height: book.dim.h,
+          "--spine-background": palette?.background ?? book.dim.bg,
+          "--spine-foreground": palette?.foreground ?? book.dim.fg,
         } as CSSProperties
       }
     >
-      <span className="shelf-spine-title" style={{ fontSize: spine.font }}>
-        <span>{spine.title}</span>
+      <span className="reading-spine-text">
+        <span className="reading-spine-title">{book.title}</span>
+        {book.author && <span className="reading-spine-author">{book.author}</span>}
       </span>
-      <span className="shelf-spine-foot">
-        <span className="shelf-spine-author">{book.author}</span>
-        {book.status === "done" && <Seal />}
+      <span className="reading-spine-label">
+        <span className="reading-spine-status" data-status={book.status} aria-hidden="true" />
+        <span>{book.category || "未分類"}</span>
       </span>
     </button>
   );
