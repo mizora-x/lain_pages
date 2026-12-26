@@ -1,4 +1,4 @@
-import { BookOpen, Library, List, Search, Shuffle } from "lucide-react";
+import { Library, List, Search, Shuffle } from "lucide-react";
 import {
   READING_FILTERS,
   type ReadingFilter,
@@ -13,9 +13,6 @@ export function ReadingHeader({ summary, year }: { summary: Summary; year: numbe
   return (
     <header className="reading-header">
       <div className="reading-heading">
-        <p className="reading-eyebrow">
-          <span /> MY LITTLE LIBRARY
-        </p>
         <h1>
           読書記録
           <span className="reading-heading-star" aria-hidden="true">
@@ -24,10 +21,6 @@ export function ReadingHeader({ summary, year }: { summary: Summary; year: numbe
         </h1>
       </div>
       <div className="reading-library-card">
-        <div className="reading-card-caption">
-          <BookOpen size={15} aria-hidden="true" /> READER’S CARD{" "}
-          <span aria-hidden="true">No. 001</span>
-        </div>
         <dl className="reading-stats">
           <div>
             <dt>本棚の蔵書</dt>
@@ -127,7 +120,7 @@ export function ReadingListCaption({ count, onRandom }: { count: number; onRando
       </output>
       <button type="button" className="reading-random" disabled={count === 0} onClick={onRandom}>
         <Shuffle size={15} aria-hidden="true" />
-        偶然の一冊
+        ランダムに1冊
       </button>
     </div>
   );

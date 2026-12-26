@@ -22,7 +22,7 @@ const zenKaku = Zen_Kaku_Gothic_New({
 
 export const metadata = pageMetadata({
   title: "読書記録",
-  description: "本棚に並んだ読書記録。",
+  description: "mizoraの読書記録。",
   path: "/reading/",
 });
 

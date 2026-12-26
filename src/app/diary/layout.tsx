@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "写真日記",
-  description: "コルクボードに貼った写真日記。",
+  description: "mizoraの写真日記。",
   path: "/diary/",
 });
 
