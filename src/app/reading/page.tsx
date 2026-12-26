@@ -28,7 +28,6 @@ function StudyHeader() {
         <ArrowLeft size={14} aria-hidden="true" /> RETURN
       </Link>
       <h1>読書記録</h1>
-      <p>読了は立てて、積読は積んで、読書中は机の上に。</p>
     </header>
   );
 }
@@ -103,7 +102,7 @@ function ReadingBody({ books }: { books: Book[] }) {
             onClick={pickRandom}
           >
             <Shuffle size={15} aria-hidden="true" />
-            偶然の一冊
+            ランダムに1冊
           </button>
         </div>
       </main>
@@ -157,7 +156,6 @@ function ListPage({ children }: { children: React.ReactNode }) {
           <Link href="/">
             <ArrowLeft size={14} aria-hidden="true" /> RETURN
           </Link>
-          <span>THE READING ROOM / 読書室</span>
         </nav>
         {children}
       </div>
@@ -171,7 +169,7 @@ export default function ReadingPage() {
   if (state.status === "loading") {
     return (
       <main className="study-page">
-        <output className="study-loading">書斎の灯りをつけています…</output>
+        <output className="study-loading">読み込み中…</output>
         <StudyHeader />
       </main>
     );
@@ -179,10 +177,10 @@ export default function ReadingPage() {
   return (
     <ListPage>
       <div className="reading-empty" role="alert">
-        <h1>本棚につながりませんでした</h1>
+        <h1>本を読み込めませんでした</h1>
         <p>{state.message}</p>
         <button type="button" className="reading-random" onClick={retry}>
-          もう一度ひらく
+          再読み込み
         </button>
       </div>
     </ListPage>

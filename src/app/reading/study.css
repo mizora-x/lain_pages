@@ -73,9 +73,6 @@
     700 28px/1.3 var(--font-zen-old-mincho),
     serif;
 }
-.study-header p {
-  font-size: 12px;
-}
 .study-controls {
   position: absolute;
   inset: auto 0 16px;

@@ -51,25 +51,11 @@
   gap: 40px;
   padding: 44px 0 40px;
 }
-.reading-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.26em;
-  color: var(--reading-accent);
-}
-.reading-eyebrow > span {
-  width: 7px;
-  height: 7px;
-  background: currentColor;
-  border-radius: 50%;
-}
 .reading-heading h1 {
   display: flex;
   align-items: center;
   gap: 20px;
-  margin: 15px 0 16px;
+  margin: 0;
   font:
     900 clamp(40px, 4.5vw, 64px)/1.2 var(--font-zen-old-mincho),
     serif;
@@ -101,20 +87,6 @@
   left: 38%;
   top: -13px;
   transform: rotate(-6deg);
-}
-.reading-card-caption {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #b5a78c;
-  color: #796548;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-.reading-card-caption > span {
-  margin-left: auto;
-  font-family: monospace;
 }
 .reading-stats {
   display: grid;

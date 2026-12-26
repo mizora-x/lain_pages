@@ -66,7 +66,7 @@ export function StudyRoom({ books, matches, selectedId, onSelect, onUnavailable 
 
   return (
     <div className="study-room" ref={containerRef}>
-      {!study && <output className="study-loading">本を並べています…</output>}
+      {!study && <output className="study-loading">読み込み中…</output>}
       <div className="study-tip" ref={tipRef} hidden />
     </div>
   );
