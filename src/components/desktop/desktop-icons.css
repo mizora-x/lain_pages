@@ -50,6 +50,11 @@
 }
 
 @media (max-width: 700px) {
+  .lx-wired .lx-icons .lx-icon-label {
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+
   .lx-wired .lx-icons {
     top: auto;
     left: auto;
@@ -59,7 +64,9 @@
   }
 
   .lx-icons > :is(a, button) {
-    min-width: 92px;
+    min-width: 0;
+    flex: 1;
+    padding-inline: 2px;
   }
 }
 
