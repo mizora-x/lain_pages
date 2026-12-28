@@ -1,0 +1,169 @@
+/* The engines move --bg, --fg, --mut and --line on .sw-page with the position of the switch. */
+.sw-page {
+  --mut: color-mix(in srgb, var(--fg) 65%, transparent);
+  --line: color-mix(in srgb, var(--fg) 20%, transparent);
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3.2vh, 30px);
+  padding: clamp(22px, 5vw, 56px) clamp(12px, 4vw, 40px);
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  transition: color 0.25s;
+}
+.sw-page header {
+  max-width: 42rem;
+  text-align: center;
+}
+.sw-kicker,
+.sw-page dt {
+  color: var(--mut);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.25s;
+}
+.sw-kicker {
+  font-size: 11px;
+}
+.sw-page h1,
+.sw-page dd {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+.sw-page h1 {
+  margin: 0.3em 0 0.24em;
+  font-size: clamp(40px, 9vw, 86px);
+  letter-spacing: -0.012em;
+  line-height: 1;
+}
+.sw-caption,
+.sw-hint {
+  color: var(--mut);
+  transition: color 0.25s;
+}
+.sw-caption {
+  font-size: clamp(13px, 1.6vw, 15px);
+  line-height: 1.5;
+}
+.sw-stage {
+  display: flex;
+  width: 100vw;
+  max-width: 900px;
+  justify-content: center;
+}
+.sw-page canvas {
+  display: block;
+  border-radius: 18px;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-page canvas.drag {
+  cursor: grabbing;
+}
+.sw-page canvas:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -6px;
+}
+.sw-page dl {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--line);
+  transition: border-color 0.25s;
+}
+.sw-page dl div {
+  min-width: 0;
+  padding: 12px 6px 13px;
+  text-align: center;
+}
+.sw-page dl div + div {
+  border-left: 1px solid var(--line);
+  transition: border-color 0.25s;
+}
+.sw-page dt {
+  font-size: 10px;
+}
+.sw-page dd {
+  margin-top: 5px;
+  font-size: clamp(17px, 4.4vw, 24px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sw-page footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  text-align: center;
+}
+.sw-hint {
+  font-size: 12.5px;
+}
+.sw-page button {
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.sw-page button:hover {
+  border-color: var(--fg);
+}
+.sw-page :is(a, button):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.sw-back {
+  align-self: flex-start;
+  color: var(--mut);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+.sw-back:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+.sw-error {
+  max-width: 30rem;
+  color: var(--mut);
+  font-size: 14px;
+  text-align: center;
+}
+@media (min-width: 700px) {
+  .sw-back {
+    position: absolute;
+    top: 28px;
+    left: 32px;
+  }
+}
+@media (max-width: 520px) {
+  .sw-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+  }
+  .sw-hint {
+    max-width: 17rem;
+    font-size: 12px;
+  }
+}

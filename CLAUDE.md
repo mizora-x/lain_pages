@@ -21,10 +21,10 @@ Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 22.23
 
 ## Repository shape
 
-- `src/` — Next.js 15 static export (`output: "export"`) on Cloudflare Pages. `main` has `/`, `/diary`, `/reading`, and `/lab` with its four pages.
+- `src/` — Next.js 15 static export (`output: "export"`) on Cloudflare Pages. `main` has `/`, `/diary`, `/reading`, and `/lab` with its six pages.
 - `workers/site-api/` — Hono Worker on `api.mizora.dev`: `/api/diary`, `/api/books`, `/images/:key`, `/admin/*`. `GET /` redirects to `https://mizora.dev/diary/`.
 - `shared/types/` — API types shared by both (`DiaryEntry`, `Book`). Change the type there, not in a copy.
-- `/lab` is a three.js room of monitors (`src/components/lab/room/`) that shows the past designs lain chose: `tropical`, `void`, `letters`, `text-delta` (`src/components/lab/works.ts`). The `void` and `letters` scenes are shared by their page and their monitor. The other removed experiments (`/blog`, `/fragments/001`) live on the `archive/experiments` branch. Do not reintroduce them on `main` unless asked.
+- `/lab` is a three.js room of monitors (`src/components/lab/room/`) that shows the past designs lain chose: `tropical`, `void`, `letters`, `text-delta`, `daybreak`, `thaw` (`src/components/lab/works.ts`). The `void` and `letters` scenes are shared by their page and their monitor. `daybreak` and `thaw` are two switches whose engines (`src/components/lab/switches/*.js`) were moved in as written; their monitors play a 4×4 sheet of page captures (`public/assets/lab/<id>.webp`). The other removed experiments (`/blog`, `/fragments/001`) live on the `archive/experiments` branch. Do not reintroduce them on `main` unless asked.
 
 ## Rules
 

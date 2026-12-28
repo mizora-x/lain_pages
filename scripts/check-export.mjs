@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 
-const LAB = ["tropical", "void", "letters", "text-delta"].map((name) => `lab/${name}/`);
+const LAB = ["tropical", "void", "letters", "text-delta", "daybreak", "thaw"].map(
+  (name) => `lab/${name}/`,
+);
 for (const route of ["", "reading/", "diary/", "lab/", ...LAB]) {
   const html = await readFile(`out/${route}index.html`, "utf8");
   assert(html.includes("/_next/static/"), `${route || "/"}: missing static scripts`);

@@ -10,7 +10,7 @@
 | `/diary` | 写真日記（コルクボード風） |
 | `/reading` | 読書記録（three.js の夜の書斎。一覧表示もある） |
 | `/lab` | ラボ（モニターだらけの部屋に過去のデザインを並べる） |
-| `/lab/tropical`・`/lab/void`・`/lab/letters`・`/lab/text-delta` | ラボに置いた過去のデザイン |
+| `/lab/tropical`・`/lab/void`・`/lab/letters`・`/lab/text-delta`・`/lab/daybreak`・`/lab/thaw` | ラボに置いた過去のデザイン |
 
 以前あった `/blog` と `/fragments/001`（顕微鏡）は `archive/experiments` ブランチに退避している。`/lab` に置いたデザインの元の形もそこにある。戻すときは次のようにファイル単位で取り出す。
 
