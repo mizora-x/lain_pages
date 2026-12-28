@@ -56,29 +56,22 @@
   font-size: 32px;
   line-height: 1.2;
 }
-.lab-works {
-  position: absolute;
-  inset: auto 0 18px;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  pointer-events: none;
-}
+/* The monitors are the way in. These links serve keyboards and screen readers:
+   each one appears only while it has the focus. */
 .lab-works a {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
   display: grid;
-  align-content: center;
-  min-width: 148px;
-  min-height: 56px;
   padding: 6px 16px;
   border: 1px solid var(--lab-line);
   border-radius: 4px;
   background: var(--lab-panel);
-  pointer-events: auto;
 }
-.lab-works a:hover {
-  border-color: var(--lab-ink);
-  background: #1a2629;
+.lab-page:not([data-state="unavailable"]) .lab-works a:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 .lab-works small {
   font-size: 13px;
@@ -109,15 +102,15 @@
   min-height: 100dvh;
   padding: 24px;
 }
-.lab-page[data-state="unavailable"] :is(.lab-header, .lab-works) {
+.lab-page[data-state="unavailable"] :is(.lab-header, .lab-works a) {
   position: static;
+  translate: none;
 }
 .lab-page[data-state="unavailable"] .lab-works {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   max-width: 1000px;
   margin-top: 24px;
-  padding: 0;
   gap: 16px;
 }
 .lab-works img {
@@ -131,15 +124,5 @@
   }
   .lab-header h1 {
     font-size: 26px;
-  }
-  .lab-works {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    inset-block-end: 12px;
-    padding: 0 12px;
-  }
-  .lab-works a {
-    min-width: 0;
-    padding: 6px 12px;
   }
 }
