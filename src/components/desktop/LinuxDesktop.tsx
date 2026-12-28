@@ -45,11 +45,12 @@ export function LinuxDesktop() {
     const value = command.trim();
     if (!value) return;
     const responses: Record<string, string> = {
-      help: "reading   読書記録を開く\ndiary     写真日記を開く\nabout     プロフィール\nwhoami    ユーザー名\ndate      現在時刻\nclear     画面を消去",
+      help: "reading   読書記録を開く\ndiary     写真日記を開く\nlab       ラボを開く\nabout     プロフィール\nwhoami    ユーザー名\ndate      現在時刻\nclear     画面を消去",
       about: "mizora / 埼玉",
       whoami: "mizora",
       reading: "読書記録を開いています…",
       diary: "写真日記を開いています…",
+      lab: "ラボを開いています…",
       date: new Date().toLocaleString("ja-JP"),
     };
     if (value === "clear") setLines([]);
@@ -63,7 +64,7 @@ export function LinuxDesktop() {
             : `command not found: ${value}\n使えるコマンドは help で確認できます。`,
         ].slice(-40),
       );
-    if (value === "reading" || value === "diary") router.push(`/${value}`);
+    if (value === "reading" || value === "diary" || value === "lab") router.push(`/${value}`);
     setCommand("");
   }
   return (
@@ -104,6 +105,7 @@ export function LinuxDesktop() {
             </button>
             <Link href="/reading">▤ 読書記録</Link>
             <Link href="/diary">▧ 写真日記</Link>
+            <Link href="/lab">▣ ラボ</Link>
             <a href="https://github.com/Lain-5OR4">⌘ GitHub ↗</a>
           </nav>
         )}
@@ -119,6 +121,10 @@ export function LinuxDesktop() {
           <Link href="/diary">
             <DesktopIcon kind="diary" />
             <span className="lx-icon-label">写真日記</span>
+          </Link>
+          <Link href="/lab">
+            <DesktopIcon kind="lab" />
+            <span className="lx-icon-label">ラボ</span>
           </Link>
         </nav>
         <div className="lx-wallpaper-mark" aria-hidden="true">
@@ -264,6 +270,10 @@ export function LinuxDesktop() {
           <Link href="/diary">
             <span>▧</span>
             <small>写真日記</small>
+          </Link>
+          <Link href="/lab">
+            <span>▣</span>
+            <small>ラボ</small>
           </Link>
         </footer>
       </div>

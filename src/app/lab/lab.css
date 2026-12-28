@@ -1,0 +1,128 @@
+/* The lab: a dark room full of monitors, with the controls laid over it. */
+.lab-page {
+  --lab-ink: #dce8e6;
+  --lab-panel: #0a1012d9;
+  --lab-line: #dce8e63d;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #05080a;
+  color: var(--lab-ink);
+  font:
+    15px/1.6 var(--font-dot-gothic),
+    monospace;
+}
+.lab-room,
+.lab-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lab-canvas {
+  display: block;
+  touch-action: none;
+  animation: lab-on 1s ease-out;
+}
+@keyframes lab-on {
+  from {
+    opacity: 0;
+  }
+}
+.lab-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.lab-header {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 10px #000;
+}
+.lab-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  pointer-events: auto;
+}
+.lab-header h1 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+/* The monitors are the way in. These links serve keyboards and screen readers:
+   each one appears only while it has the focus. */
+.lab-works a {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  padding: 6px 16px;
+  border: 1px solid var(--lab-line);
+  border-radius: 4px;
+  background: var(--lab-panel);
+}
+.lab-page:not([data-state="unavailable"]) .lab-works a:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.lab-works small {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.lab-page a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.lab-tip {
+  position: absolute;
+  translate: -50% -100%;
+  padding: 4px 10px;
+  border: 1px solid var(--lab-line);
+  border-radius: 4px;
+  background: var(--lab-panel);
+  pointer-events: none;
+}
+.lab-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Without WebGL the links become the page. */
+.lab-page[data-state="unavailable"] {
+  position: static;
+  min-height: 100dvh;
+  padding: 24px;
+}
+.lab-page[data-state="unavailable"] :is(.lab-header, .lab-works a) {
+  position: static;
+  translate: none;
+}
+.lab-page[data-state="unavailable"] .lab-works {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  max-width: 1000px;
+  margin-top: 24px;
+  gap: 16px;
+}
+.lab-works img {
+  width: 100%;
+  margin-bottom: 8px;
+}
+@media (max-width: 700px) {
+  .lab-header {
+    top: 6px;
+    left: 16px;
+  }
+  .lab-header h1 {
+    font-size: 26px;
+  }
+}

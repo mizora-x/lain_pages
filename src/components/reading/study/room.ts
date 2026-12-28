@@ -1,6 +1,4 @@
 import * as THREE from "three";
-import { type Arrangement, BOARD, CASE, type Prop, type PropName } from "./arrange";
-import type { Library } from "./bookModel";
 import {
   box,
   canvasTexture,
@@ -11,7 +9,9 @@ import {
   rod,
   rugTexture,
   woodTexture,
-} from "./materials";
+} from "@/components/three/materials";
+import { type Arrangement, BOARD, CASE, type Prop, type PropName } from "./arrange";
+import type { Library } from "./bookModel";
 import { rainWindow } from "./rainWindow";
 
 type Point = [number, number, number];

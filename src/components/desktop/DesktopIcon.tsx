@@ -1,4 +1,4 @@
-type DesktopIconProps = { kind: "profile" | "reading" | "diary" };
+type DesktopIconProps = { kind: "profile" | "reading" | "diary" | "lab" };
 
 export function DesktopIcon({ kind }: DesktopIconProps) {
   return (
@@ -29,6 +29,13 @@ export function DesktopIcon({ kind }: DesktopIconProps) {
             <rect x="5" y="4" width="22" height="24" rx="5" />
             <circle cx="12" cy="11" r="2" />
             <path d="m6 22 6-6 4 4 4-7 7 9M11 25h10" />
+          </>
+        )}
+        {kind === "lab" && (
+          <>
+            <rect x="4" y="6" width="24" height="18" rx="3" />
+            <rect x="8" y="10" width="12" height="10" rx="1" />
+            <path d="M24 11v0m0 4v0M10 28h12" />
           </>
         )}
       </svg>

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 
-for (const route of ["", "reading/", "diary/"]) {
+const LAB = ["tropical", "void", "letters", "text-delta"].map((name) => `lab/${name}/`);
+for (const route of ["", "reading/", "diary/", "lab/", ...LAB]) {
   const html = await readFile(`out/${route}index.html`, "utf8");
   assert(html.includes("/_next/static/"), `${route || "/"}: missing static scripts`);
   for (const match of html.matchAll(/(?:src|href)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
@@ -35,7 +36,12 @@ for (const route of ["", "reading/", "diary/"]) {
 const notFound = await readFile("out/404.html", "utf8");
 assert(notFound.includes("lx-missing"), "404.html: custom not-found page is missing");
 assert(notFound.includes('name="robots" content="noindex"'), "404.html: must be noindex");
-for (const asset of ["assets/wired-sky-v2.webp", "diary/cork.jpg", "music/rain.mp3"]) {
+for (const asset of [
+  "assets/wired-sky-v2.webp",
+  "diary/cork.jpg",
+  "music/rain.mp3",
+  "assets/lab/tropical.webp",
+]) {
   await access(`out/${asset}`);
 }
 // Next's internal build output belongs in .next/, never in the deployed out/.

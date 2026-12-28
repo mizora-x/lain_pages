@@ -5,11 +5,11 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { canvasTexture, handLight } from "@/components/three/materials";
 import type { Book } from "@/data/books";
 import { clothFor, coverAt } from "../theme";
 import { arrange } from "./arrange";
 import { type BookModel, buildLibrary, drawClothCover, loadCover } from "./bookModel";
-import { canvasTexture, handLight } from "./materials";
 import { type BookMesh, buildRoom } from "./room";
 
 const FOV = 40;

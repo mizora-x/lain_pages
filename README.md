@@ -9,22 +9,24 @@
 | `/` | Linux デスクトップ風のプロフィール（雨音つき） |
 | `/diary` | 写真日記（コルクボード風） |
 | `/reading` | 読書記録（three.js の夜の書斎。一覧表示もある） |
+| `/lab` | ラボ（モニターだらけの部屋に過去のデザインを並べる） |
+| `/lab/tropical`・`/lab/void`・`/lab/letters`・`/lab/text-delta` | ラボに置いた過去のデザイン |
 
-以前あった `/blog`・`/text-delta`・`/fragments`・`/void`・`/tropical` は `archive/experiments` ブランチに退避している。戻すときは次のようにファイル単位で取り出す。
+以前あった `/blog` と `/fragments/001`（顕微鏡）は `archive/experiments` ブランチに退避している。`/lab` に置いたデザインの元の形もそこにある。戻すときは次のようにファイル単位で取り出す。
 
 ```sh
 git checkout archive/experiments -- "src/app/(with-rain)" src/components/miniapps
 ```
 
-依存パッケージ（`three` など）も一緒に戻す必要がある。
+依存パッケージも一緒に戻す必要がある。
 
 ## 構成
 
 ```text
 .
 ├── src/                 # Next.js 15（App Router, output: "export"）→ Cloudflare Pages
-│   ├── app/             # /, /diary, /reading
-│   ├── components/      # desktop / diary / reading / background / ui
+│   ├── app/             # /, /diary, /reading, /lab
+│   ├── components/      # desktop / diary / reading / lab / three / background / ui
 │   └── data/            # 開発用モックデータ
 ├── shared/types/        # フロントと Worker で共有する API の型
 ├── public/              # 画像・音声
