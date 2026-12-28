@@ -74,7 +74,6 @@ export function LabRoom() {
           <ArrowLeft size={14} aria-hidden="true" /> デスクトップ
         </Link>
         <h1>ラボ</h1>
-        <p>過去に作ったデザインを置いています。</p>
       </header>
       <nav className="lab-works" aria-label="過去のデザイン">
         {WORKS.map(({ id, name, date }) => (

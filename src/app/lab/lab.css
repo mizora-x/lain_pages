@@ -56,9 +56,6 @@
   font-size: 32px;
   line-height: 1.2;
 }
-.lab-header p {
-  margin-top: 4px;
-}
 .lab-works {
   position: absolute;
   inset: auto 0 18px;
