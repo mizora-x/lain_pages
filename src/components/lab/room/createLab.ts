@@ -23,6 +23,8 @@ const GLOW: Record<WorkId, [string, number, number]> = {
   void: ["#39ff6a", 0.28, 1.5],
   letters: ["#2dffa0", 0.35, 1.3],
   tropical: ["#ffd9a0", 1, 0.8],
+  daybreak: ["#b9a8ff", 0.4, 0.95],
+  thaw: ["#a9d4ff", 0.4, 0.95],
 };
 
 export interface LabOptions {
@@ -86,10 +88,12 @@ export async function createLab({
     };
     const dot = getComputedStyle(container).getPropertyValue("--font-dot-gothic").trim();
     const font = `${dot || "monospace"}, monospace`;
-    const [sky, tropical, textDelta] = await Promise.all([
+    const [sky, tropical, textDelta, daybreak, thaw] = await Promise.all([
       load("/assets/wired-sky-v2.webp"),
       load("/assets/lab/tropical.webp"),
       load("/assets/lab/text-delta.webp"),
+      load("/assets/lab/daybreak.webp"),
+      load("/assets/lab/thaw.webp"),
       document.fonts
         .load(`50px ${font}`, WORKS.map(({ name, date }) => name + date).join(""))
         .catch(() => []),
@@ -128,6 +132,8 @@ export async function createLab({
       "text-delta": textDelta,
       void: voidTarget.texture,
       letters: letterTexture,
+      daybreak,
+      thaw,
     };
     const tune = ({ screen, led }: Monitor, channel: Channel) => {
       const { uniforms } = screen.material;
@@ -161,6 +167,18 @@ export async function createLab({
       // Rests on the top of the page for most of the time.
       const wave = clamp(-0.2 - 1.2 * Math.cos((seconds / 40) * Math.PI * 2), 0, 1);
       crop.set(0, (1 - share) * (1 - wave), 1, share);
+    };
+
+    /** Slides a switch over and back. Its picture is 4 × 4 frames of the knob on its way. */
+    const slideSwitch = (id: WorkId, seconds: number) => {
+      const crop = works.get(id)?.monitor.screen.material.uniforms.crop.value;
+      if (!crop) return;
+      // Rests at both ends.
+      const slide = clamp(0.5 - 1.6 * Math.cos((seconds / 14) * Math.PI * 2), 0, 1);
+      const frame = Math.round(slide * 15);
+      const [column, row] = [frame % 4, Math.floor(frame / 4)];
+      // Stays off the edges, where the neighbouring frames would bleed in.
+      crop.set((column + 0.01) / 4, (3 - row + 0.01) / 4, 0.98 / 4, 0.98 / 4);
     };
 
     // --- Camera ---
@@ -202,7 +220,7 @@ export async function createLab({
 
     const eye = new THREE.Vector3();
     const aim = new THREE.Vector3();
-    /** Stands far enough back to see all four works, whatever the window's shape. */
+    /** Stands far enough back to see all the works, whatever the window's shape. */
     const stand = (dt: number) => {
       pointer.softX = damp(pointer.softX, pointer.x, 3, dt);
       pointer.softY = damp(pointer.softY, pointer.y, 3, dt);
@@ -341,6 +359,8 @@ export async function createLab({
       }
       scrollPage("tropical", calm ? 0 : seconds);
       scrollPage("text-delta", 0);
+      slideSwitch("daybreak", calm ? 0 : seconds);
+      slideSwitch("thaw", calm ? 0 : seconds + 5);
       if (!calm) {
         letters.step(Math.min(50, elapsed));
         letters.draw();

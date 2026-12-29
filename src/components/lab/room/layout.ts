@@ -25,11 +25,13 @@ const FRONT = RACK.front - 0.02;
 
 /** A monitor is 1.2 screens wide and 1.04 screens high. */
 export const MONITORS: MonitorPlan[] = [
-  // The works stand in the middle, where a phone can see all four.
+  // The works stand in the middle, where a phone can see them all.
   { x: -0.4, y: TOP, z: FRONT, w: 0.59, turn: 0.05, shell: "beige", shows: "letters" },
   { x: 0.4, y: TOP, z: FRONT, w: 0.59, turn: -0.06, shell: "grey", shows: "text-delta" },
   { x: -0.4, y: MID, z: FRONT + 0.02, w: 0.6, turn: 0.03, shell: "grey", shows: "tropical" },
   { x: 0.4, y: MID, z: FRONT, w: 0.6, turn: -0.04, shell: "black", shows: "void" },
+  { x: -0.4, y: LOW, z: FRONT, w: 0.56, turn: 0.02, shell: "beige", shows: "daybreak" },
+  { x: 0.4, y: LOW, z: FRONT + 0.01, w: 0.56, turn: -0.03, shell: "grey", shows: "thaw" },
 
   { x: -1.1, y: TOP, z: FRONT, w: 0.46, turn: 0.18, shell: "black", shows: "noise" },
   { x: -1.12, y: TOP + 0.48, z: FRONT - 0.03, w: 0.3, turn: 0.1, shell: "beige", shows: "wave" },
@@ -40,9 +42,7 @@ export const MONITORS: MonitorPlan[] = [
   { x: -1.1, y: MID + 0.345, z: FRONT - 0.04, w: 0.3, turn: 0.08, shell: "grey", shows: "off" },
   { x: 1.1, y: MID, z: FRONT, w: 0.5, turn: -0.14, shell: "beige", shows: "noise" },
   { x: -1.12, y: LOW, z: FRONT, w: 0.48, turn: 0.12, shell: "grey", shows: "sky" },
-  { x: -0.4, y: LOW, z: FRONT - 0.03, w: 0.5, turn: 0.02, shell: "beige", shows: "off" },
-  { x: 0.33, y: LOW, z: FRONT, w: 0.52, turn: -0.03, shell: "grey", shows: "bars" },
-  { x: 1.06, y: LOW, z: FRONT - 0.02, w: 0.46, turn: -0.1, shell: "black", shows: "wave" },
+  { x: 1.12, y: LOW, z: FRONT - 0.02, w: 0.46, turn: -0.1, shell: "black", shows: "wave" },
 
   { x: -2.1, y: 0, z: 1.25, w: 0.56, turn: 0.62, shell: "beige", shows: "noise" },
   { x: -2.08, y: 0.584, z: 1.2, w: 0.42, turn: 0.45, shell: "grey", shows: "log" },
