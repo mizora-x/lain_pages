@@ -28,8 +28,8 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
-      # vitest-pool-workers only accepts the vitest versions it was built for.
+      # vitest-plugin only accepts the vitest versions it was built for.
       vitest:
         patterns:
           - "vitest"
-          - "@cloudflare/vitest-pool-workers"
+          - "@cloudflare/vitest-plugin"

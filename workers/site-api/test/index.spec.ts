@@ -1,5 +1,6 @@
-import { env, SELF } from "cloudflare:test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import { site } from "./site";
 
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
 
@@ -34,24 +35,24 @@ const seedTwoPosts = async () => {
   });
 };
 
-beforeAll(async () => {
+beforeEach(async () => {
   await seedTwoPosts();
 });
 
 describe("photo-diary read path", () => {
   it("GET / redirects to the diary on the static site", async () => {
-    const res = await SELF.fetch("http://example.com/", { redirect: "manual" });
+    const res = await site.fetch("http://example.com/", { redirect: "manual" });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("https://mizora.dev/diary/");
   });
 
   it.each(["/post/2", "/api/posts", "/api/blog"])("no longer serves %s", async (path) => {
-    const res = await SELF.fetch(`http://example.com${path}`);
+    const res = await site.fetch(`http://example.com${path}`);
     expect(res.status).toBe(404);
   });
 
   it("GET /images/:key serves bytes from R2 with immutable cache", async () => {
-    const res = await SELF.fetch("http://example.com/images/posts/1/0-aaa.jpg");
+    const res = await site.fetch("http://example.com/images/posts/1/0-aaa.jpg");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/jpeg");
     expect(res.headers.get("cache-control")).toContain("immutable");
@@ -60,7 +61,7 @@ describe("photo-diary read path", () => {
   });
 
   it("GET /images/:key returns 404 for missing keys", async () => {
-    const res = await SELF.fetch("http://example.com/images/posts/0/nope.jpg");
+    const res = await site.fetch("http://example.com/images/posts/0/nope.jpg");
     expect(res.status).toBe(404);
   });
 
@@ -68,13 +69,13 @@ describe("photo-diary read path", () => {
     await env.BUCKET.put("secret/backup.jpg", JPEG_BYTES, {
       httpMetadata: { contentType: "image/jpeg" },
     });
-    const res = await SELF.fetch("http://example.com/images/secret/backup.jpg");
+    const res = await site.fetch("http://example.com/images/secret/backup.jpg");
     expect(res.status).toBe(404);
     await env.BUCKET.delete("secret/backup.jpg");
   });
 
   it("GET /images/:key sends X-Content-Type-Options: nosniff", async () => {
-    const res = await SELF.fetch("http://example.com/images/posts/1/0-aaa.jpg");
+    const res = await site.fetch("http://example.com/images/posts/1/0-aaa.jpg");
     expect(res.status).toBe(200);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     await res.arrayBuffer();
@@ -83,7 +84,7 @@ describe("photo-diary read path", () => {
 
 describe("photo-diary /api/diary + CORS", () => {
   it("GET /api/diary returns DiaryEntry[] with absolute photo URLs and stamps", async () => {
-    const res = await SELF.fetch("http://example.com/api/diary");
+    const res = await site.fetch("http://example.com/api/diary");
     expect(res.status).toBe(200);
     const entries = (await res.json()) as Array<{
       id: string;
@@ -107,7 +108,7 @@ describe("photo-diary /api/diary + CORS", () => {
   });
 
   it("GET /api/diary with allowed Origin sets CORS headers", async () => {
-    const res = await SELF.fetch("http://example.com/api/diary", {
+    const res = await site.fetch("http://example.com/api/diary", {
       headers: { Origin: "https://mizora.dev" },
     });
     expect(res.status).toBe(200);
@@ -116,7 +117,7 @@ describe("photo-diary /api/diary + CORS", () => {
   });
 
   it("GET /api/diary with disallowed Origin omits CORS headers", async () => {
-    const res = await SELF.fetch("http://example.com/api/diary", {
+    const res = await site.fetch("http://example.com/api/diary", {
       headers: { Origin: "https://evil.example" },
     });
     expect(res.status).toBe(200);
@@ -134,7 +135,7 @@ describe("photo-diary /api/diary + CORS", () => {
         "INSERT INTO post_images (post_id, r2_key, sort_order, taken_at) VALUES (10, 'posts/10/0.jpg', 0, '2026-05-12T03:00:00.000Z')",
       ),
     ]);
-    const entries = (await (await SELF.fetch("http://example.com/api/diary")).json()) as Array<{
+    const entries = (await (await site.fetch("http://example.com/api/diary")).json()) as Array<{
       id: string;
       photos: Array<{ stamp?: string }>;
     }>;
@@ -156,7 +157,7 @@ describe("photo-diary /api/diary + CORS", () => {
         "INSERT INTO post_images (post_id, r2_key, sort_order, taken_at) VALUES (11, 'posts/11/0.jpg', 0, '2026-05-12T07:15:30')",
       ),
     ]);
-    const entries = (await (await SELF.fetch("http://example.com/api/diary")).json()) as Array<{
+    const entries = (await (await site.fetch("http://example.com/api/diary")).json()) as Array<{
       id: string;
       photos: Array<{ stamp?: string }>;
     }>;
@@ -167,7 +168,7 @@ describe("photo-diary /api/diary + CORS", () => {
   });
 
   it("OPTIONS /api/diary returns 204 (preflight)", async () => {
-    const res = await SELF.fetch("http://example.com/api/diary", {
+    const res = await site.fetch("http://example.com/api/diary", {
       method: "OPTIONS",
       headers: { Origin: "https://mizora.dev" },
     });
@@ -178,7 +179,7 @@ describe("photo-diary /api/diary + CORS", () => {
 
 describe("photo-diary admin pages", () => {
   it("GET /admin shows existing posts with delete forms and no-store", async () => {
-    const res = await SELF.fetch("http://example.com/admin");
+    const res = await site.fetch("http://example.com/admin");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toContain("no-store");
     const body = await res.text();
@@ -189,7 +190,7 @@ describe("photo-diary admin pages", () => {
   });
 
   it("GET /admin/new returns the upload form with title input and EXIF script", async () => {
-    const res = await SELF.fetch("http://example.com/admin/new");
+    const res = await site.fetch("http://example.com/admin/new");
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body).toContain('id="new-post-form"');
@@ -218,7 +219,7 @@ describe("photo-diary write path", () => {
     fd.append("images", new Blob([JPEG_BYTES], { type: "image/jpeg" }), "b.png");
     fd.append("taken_at", ""); // no EXIF for the second
 
-    const res = await SELF.fetch("http://example.com/admin/posts", {
+    const res = await site.fetch("http://example.com/admin/posts", {
       method: "POST",
       headers: { Origin: "http://example.com" },
       body: fd,
@@ -228,7 +229,7 @@ describe("photo-diary write path", () => {
     expect(data.ok).toBe(true);
 
     // /api/diary shows the new entry
-    const entries = (await (await SELF.fetch("http://example.com/api/diary")).json()) as Array<{
+    const entries = (await (await site.fetch("http://example.com/api/diary")).json()) as Array<{
       id: string;
       title: string;
       description: string;
@@ -270,7 +271,7 @@ describe("photo-diary write path", () => {
     fd.append("title", "no files");
     fd.append("caption", "");
     fd.append("posted_on", "2026-05-12");
-    const res = await SELF.fetch("http://example.com/admin/posts", {
+    const res = await site.fetch("http://example.com/admin/posts", {
       method: "POST",
       headers: { Origin: "http://example.com" },
       body: fd,
@@ -287,7 +288,7 @@ describe("photo-diary write path", () => {
     fd.append("images", new Blob([JPEG_BYTES], { type: "image/jpeg" }), "x.jpg");
     fd.append("taken_at", "");
     const created = (await (
-      await SELF.fetch("http://example.com/admin/posts", {
+      await site.fetch("http://example.com/admin/posts", {
         method: "POST",
         headers: { Origin: "http://example.com" },
         body: fd,
@@ -297,7 +298,7 @@ describe("photo-diary write path", () => {
     const before = await env.BUCKET.list({ prefix: `posts/${created.id}/` });
     expect(before.objects.length).toBeGreaterThan(0);
 
-    const res = await SELF.fetch(`http://example.com/admin/posts/${created.id}`, {
+    const res = await site.fetch(`http://example.com/admin/posts/${created.id}`, {
       method: "DELETE",
       headers: { Origin: "http://example.com" },
     });
@@ -319,14 +320,14 @@ describe("photo-diary write path", () => {
     fd.append("images", new Blob([JPEG_BYTES], { type: "image/jpeg" }), "y.jpg");
     fd.append("taken_at", "");
     const created = (await (
-      await SELF.fetch("http://example.com/admin/posts", {
+      await site.fetch("http://example.com/admin/posts", {
         method: "POST",
         headers: { Origin: "http://example.com" },
         body: fd,
       })
     ).json()) as { id: number };
 
-    const res = await SELF.fetch(`http://example.com/admin/posts/${created.id}/delete`, {
+    const res = await site.fetch(`http://example.com/admin/posts/${created.id}/delete`, {
       method: "POST",
       headers: { Origin: "http://example.com" },
       redirect: "manual",
@@ -339,7 +340,7 @@ describe("photo-diary write path", () => {
   });
 
   it("DELETE /admin/posts/:id returns 404 for unknown id", async () => {
-    const res = await SELF.fetch("http://example.com/admin/posts/9999", {
+    const res = await site.fetch("http://example.com/admin/posts/9999", {
       method: "DELETE",
       headers: { Origin: "http://example.com" },
     });

@@ -17,11 +17,11 @@ Root (Bun 1.4.2; if the local `bun` differs, use `npx bun@1.4.2 install` so `bun
 - `bun run build && bun run check:export` — static export to `out/` and its checks
 - `bun run format` — Biome auto-fix
 
-Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 22.23+): `bun run dev`, `bun run test:run`, `bun run db:migrate:local` / `db:reset:local` / `db:seed:local`, `bun run cf-typegen` (types go to `.cloudflare/types/`, gitignored).
+Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 26, pinned in `.node-version`): `bun run dev`, `bun run test:run`, `bun run db:migrate:local` / `db:reset:local` / `db:seed:local`, `bun run cf-typegen` (types go to `.cloudflare/types/`, gitignored).
 
 ## Repository shape
 
-- `src/` — Next.js 15 static export (`output: "export"`) on Cloudflare Pages. `main` has `/`, `/diary`, `/reading`, and `/lab` with its six pages.
+- `src/` — Next.js 16 static export (`output: "export"`) on Cloudflare Pages. `main` has `/`, `/diary`, `/reading`, and `/lab` with its six pages.
 - `workers/site-api/` — Hono Worker on `api.mizora.dev`: `/api/diary`, `/api/books`, `/images/:key`, `/admin/*`. `GET /` redirects to `https://mizora.dev/diary/`.
 - `shared/types/` — API types shared by both (`DiaryEntry`, `Book`). Change the type there, not in a copy.
 - `/lab` is a three.js room of monitors (`src/components/lab/room/`) that shows the past designs lain chose: `tropical`, `void`, `letters`, `text-delta`, `daybreak`, `thaw` (`src/components/lab/works.ts`). The `void` and `letters` scenes are shared by their page and their monitor. `daybreak` and `thaw` are two switches whose engines (`src/components/lab/switches/*.js`) were moved in as written; their monitors play a 4×4 sheet of page captures (`public/assets/lab/<id>.webp`). The other removed experiments (`/blog`, `/fragments/001`) live on the `archive/experiments` branch. Do not reintroduce them on `main` unless asked.
@@ -38,7 +38,7 @@ Worker (`workers/site-api/`, Cloudflare `cf` CLI + Vite, no wrangler; Node 22.23
 
 ## Gotchas
 
-- Worker config lives only in `workers/site-api/cloudflare.config.ts`. `vitest.config.mts` imports its runtime settings but declares D1/R2 bindings by name; add new bindings to both.
+- Worker config lives only in `workers/site-api/cloudflare.config.ts`. Vitest reads it too (`config: true`). Test storage is isolated per file, not per test; `test/setup.ts` empties it before each test.
 - `cf` D1 commands take the database ID, not the name, and have no `--file`; pass SQL as `--sql="$(cat file.sql)"`.
 - `/diary` uses mock data (`src/data/diary.ts`) in development; `/reading` always calls the API.
 - `/reading` builds a three.js study from the API data (`src/components/reading/study/`): `arrange.ts` places the books, `bookModel.ts` prints spines and covers, `room.ts` is the furniture and lights. Cover hosts without CORS get a cloth cover. Without WebGL the page falls back to the list.

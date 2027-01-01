@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "node scripts/build.mjs",
     "start": "next start",
     "lint": "biome lint src shared",
     "format": "biome check --write src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts workers/site-api/cloudflare.config.ts workers/site-api/vite.config.mts",
     "unsafe:fix": "biome check ./src --fix --unsafe",
     "check": "biome check src shared scripts workers/site-api/src workers/site-api/test workers/site-api/vitest.config.mts workers/site-api/cloudflare.config.ts workers/site-api/vite.config.mts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check:export": "node scripts/check-export.mjs",
     "check:worker": "bun run --cwd workers/site-api verify"
   },
@@ -19,23 +19,23 @@
     "@tailwindcss/postcss": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.577.0",
+    "lucide-react": "^1.96.0",
     "matter-js": "0.20.0",
-    "next": "^15.5.28",
+    "next": "^16.5.3",
     "react": "^19",
     "react-dom": "^19",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.3",
     "three": "0.188.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.12",
     "@types/matter-js": "0.20.2",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "0.188.0",
-    "postcss": "^8",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^7.1.2"
   }
 }

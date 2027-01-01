@@ -3,7 +3,7 @@
 ## 環境
 
 - Bun 1.4.2（`bun.lock` はテキスト形式で、1.2 系では読めない）
-- Node.js 22.23 以上（Worker の `cf` CLI の要件）
+- Node.js 26（CI は `.node-version` を読む。Worker の `cf` CLI は 26.12 以上が必要）
 
 Bun を更新するときは、CI（`.github/workflows/ci.yml`）と、Cloudflare Pages・Workers Builds の環境変数 `BUN_VERSION` を必ず揃える。ローカルの `bun` が別バージョンなら `npx bun@1.4.2 install` で代用できる。古い Bun で `bun install` すると `bun.lockb` が生成されるので、コミットしない。
 
@@ -49,7 +49,7 @@ Workers Builds の設定（Cloudflare ダッシュボード → Workers → `sit
 | Build command | なし |
 | Deploy command | `npx cf deploy`（ビルドも行う） |
 | Preview command（`main` 以外のブランチ） | `npx cf workers versions create --dry-run`（ビルドと設定の検査だけで、アップロードしない） |
-| 環境変数 | `NODE_VERSION=22`（22.23 以上になること）、`BUN_VERSION=1.4.2` |
+| 環境変数 | `NODE_VERSION=26`（26.12 以上になること）、`BUN_VERSION=1.4.2` |
 
 `wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
 
@@ -71,7 +71,7 @@ Worker の操作には Cloudflare の `cf` CLI（Worker の devDependency）を�
 
 型は `bun run cf-typegen`（`cf workers types`）で `.cloudflare/types/` に生成する（gitignore 済み）。`bun run typecheck` が毎回作り直すので、手で実行する必要はほぼない。
 
-`vitest-pool-workers` は `cloudflare.config.ts` を読めないため、`vitest.config.mts` が互換日付・フラグ・エントリを `cloudflare.config.ts` から import し、D1/R2 バインディングは名前で宣言している。バインディングを増やしたら両方に足す。
+テスト（`@cloudflare/vitest-plugin`）も `cloudflare.config.ts` を読む。D1/R2 の中身はテストファイルごとに分かれるが、テストごとには戻らないので、`test/setup.ts` が毎回空にする。
 
 ローカルの D1/R2 の状態は `.cloudflare/state/` にある（wrangler 時代の `.wrangler/` は使われない）。
 
@@ -91,7 +91,7 @@ DB 構造は `workers/site-api/migrations/*.sql` が正で、`src/schema.ts`（D
 | `0006_add_post_upload_state.sql` | 公開状態・アップロード識別子・保存予定キー |
 | `0008_add_post_submission.sql` | 二重送信を防ぐ投稿キーと内容の照合値 |
 
-テストは `vitest.config.mts` の `readD1Migrations()` と `test/setup.ts` の `applyD1Migrations()` で同じ SQL を適用し、データだけ空にしてから各テストが投入する。検証データは migration に入れず、`seed-dev.sql`（写真用、R2 オブジェクトは別途必要）などに分ける。
+テストは `vitest.config.mts` の `readD1Migrations()` と `test/setup.ts` の `applyD1Migrations()` で同じ SQL を適用し、各テストの前にデータを空にする。検証データは migration に入れず、`seed-dev.sql`（写真用、R2 オブジェクトは別途必要）などに分ける。
 
 ローカル DB を作り直す（保存データを捨ててよい場合だけ）:
 

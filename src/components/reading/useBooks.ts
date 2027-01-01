@@ -5,9 +5,7 @@ import type { Book } from "@/data/books";
 
 const API_BASE = process.env.NEXT_PUBLIC_DIARY_API ?? "https://api.mizora.dev";
 type BooksState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; books: Book[] };
+  { status: "loading" } | { status: "error"; message: string } | { status: "ready"; books: Book[] };
 
 export function useBooks() {
   const [state, setState] = useState<BooksState>({ status: "loading" });

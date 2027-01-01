@@ -1,5 +1,6 @@
-import { env, SELF } from "cloudflare:test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import { site } from "./site";
 
 const seedBooks = async () => {
   await env.DB.prepare("DELETE FROM books").run();
@@ -14,13 +15,13 @@ const seedBooks = async () => {
   ]);
 };
 
-beforeAll(async () => {
+beforeEach(async () => {
   await seedBooks();
 });
 
 describe("GET /api/books", () => {
   it("returns books as a camelCase Book[] contract", async () => {
-    const res = await SELF.fetch("http://example.com/api/books");
+    const res = await site.fetch("http://example.com/api/books");
     expect(res.status).toBe(200);
     const books = (await res.json()) as Array<{
       id: number;
@@ -54,19 +55,19 @@ describe("GET /api/books", () => {
   });
 
   it("sets Cache-Control for shared caching", async () => {
-    const res = await SELF.fetch("http://example.com/api/books");
+    const res = await site.fetch("http://example.com/api/books");
     expect(res.headers.get("cache-control")).toBe("public, max-age=60, s-maxage=300");
   });
 
   it("sets CORS headers for an allowed origin", async () => {
-    const res = await SELF.fetch("http://example.com/api/books", {
+    const res = await site.fetch("http://example.com/api/books", {
       headers: { Origin: "https://mizora.dev" },
     });
     expect(res.headers.get("access-control-allow-origin")).toBe("https://mizora.dev");
   });
 
   it("omits CORS headers for a disallowed origin", async () => {
-    const res = await SELF.fetch("http://example.com/api/books", {
+    const res = await site.fetch("http://example.com/api/books", {
       headers: { Origin: "https://evil.example" },
     });
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
