@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { canvasTexture, handLight } from "@/components/three/materials";
 import type { Book } from "@/data/books";
+import { GTAOPass } from "@/vendor/three-gtao/GTAOPass";
 import { clothFor, coverAt } from "../theme";
 import { arrange } from "./arrange";
 import { type BookModel, buildLibrary, drawClothCover, loadCover } from "./bookModel";
