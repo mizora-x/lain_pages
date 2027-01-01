@@ -1,6 +1,7 @@
-import { env, SELF } from "cloudflare:test";
+import { env } from "cloudflare:workers";
 import { afterEach, expect, it, vi } from "vitest";
 import { getRecentPosts } from "../src/data/posts";
+import { site } from "./site";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -53,7 +54,7 @@ it("skips the image query when no posts exist and returns an empty public diary"
   const prepare = vi.spyOn(env.DB, "prepare");
   expect(await getRecentPosts(env.DB)).toEqual([]);
   expect(prepare.mock.calls).toHaveLength(1);
-  const response = await SELF.fetch("https://example.com/api/diary");
+  const response = await site.fetch("https://example.com/api/diary");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual([]);
   expect(response.headers.get("cache-control")).toBe("public, max-age=60, s-maxage=300");

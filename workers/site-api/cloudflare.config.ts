@@ -1,7 +1,6 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-// Imported by vitest.config.mts, which cannot read this file on its own.
-export const worker = defineWorker({
+const worker = defineWorker({
   name: "site-api",
   compatibilityDate: "2026-05-03",
   compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],

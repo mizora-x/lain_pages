@@ -1,4 +1,4 @@
-import { env } from "cloudflare:test";
+import { env } from "cloudflare:workers";
 import { getRecentPosts } from "../src/data/posts";
 
 // The published view of one post, as /api/diary sees it (null when hidden).

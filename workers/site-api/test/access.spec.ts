@@ -1,8 +1,9 @@
-import { env, SELF } from "cloudflare:test";
+import { env } from "cloudflare:workers";
 import { sign } from "hono/jwt";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import app from "../src/index";
 import adminRoutes from "../src/routes/admin";
+import { site } from "./site";
 
 const TEAM = "https://team.example.cloudflareaccess.com";
 const AUD = "test-aud";
@@ -120,7 +121,7 @@ describe("CSRF protection on /admin", () => {
   it("rejects a cross-origin form POST", async () => {
     const fd = new FormData();
     fd.append("title", "csrf");
-    const res = await SELF.fetch("http://example.com/admin/books", {
+    const res = await site.fetch("http://example.com/admin/books", {
       method: "POST",
       headers: { Origin: "https://attacker.example" },
       body: fd,
@@ -129,7 +130,7 @@ describe("CSRF protection on /admin", () => {
   });
 
   it("rejects a POST that carries no Origin", async () => {
-    const res = await SELF.fetch("http://example.com/admin/books/1/delete", { method: "POST" });
+    const res = await site.fetch("http://example.com/admin/books/1/delete", { method: "POST" });
     expect(res.status).toBe(403);
   });
 });

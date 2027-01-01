@@ -24,7 +24,7 @@ git checkout archive/experiments -- "src/app/(with-rain)" src/components/miniapp
 
 ```text
 .
-├── src/                 # Next.js 15（App Router, output: "export"）→ Cloudflare Pages
+├── src/                 # Next.js 16（App Router, output: "export"）→ Cloudflare Pages
 │   ├── app/             # /, /diary, /reading, /lab
 │   ├── components/      # desktop / diary / reading / lab / three / background / ui
 │   └── data/            # 開発用モックデータ
@@ -38,7 +38,7 @@ git checkout archive/experiments -- "src/app/(with-rain)" src/components/miniapp
 
 ## すぐ動かす
 
-Bun 1.4.2 と Node.js 22.23 以上が必要。
+Bun 1.4.2 と Node.js 26.12 以上が必要。
 
 ```sh
 bun install --frozen-lockfile

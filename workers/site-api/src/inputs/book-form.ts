@@ -31,7 +31,7 @@ export const parseBookForm = (formData: FormData): Partial<NewBook> => {
 
 // Fields the bookmarklet passes in the query of /admin/books/new. Anyone can craft such a link,
 // so only https URLs get into the form.
-export const parseBookDraft = (query: Record<string, string>): BookDraft => {
+export const parseBookDraft = (query: Record<string, string | undefined>): BookDraft => {
   const str = (key: string) => query[key]?.trim() || null;
   const httpsUrl = (key: string) => {
     const value = str(key);
