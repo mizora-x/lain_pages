@@ -3,7 +3,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { createLetterGrid } from "../letterGrid";
+import { createLetterGrid } from "../letterScene";
 import { createVoidScene } from "../voidScene";
 import { WORKS, type WorkId } from "../works";
 import { buildLab, type Monitor, nameTape } from "./furniture";

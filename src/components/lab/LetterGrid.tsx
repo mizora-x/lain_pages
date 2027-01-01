@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createLetterGrid, LETTERS, type Letter } from "./letterGrid";
+import { createLetterGrid, LETTERS, type Letter } from "./letterScene";
 import { ReturnLink } from "./ReturnLink";
 
 export default function LetterGrid() {
