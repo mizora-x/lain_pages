@@ -36,6 +36,6 @@
     "@types/three": "0.188.0",
     "postcss": "^8",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^7"
   }
 }
