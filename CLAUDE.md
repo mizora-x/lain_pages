@@ -8,7 +8,7 @@ Guidance for Claude Code in this repository. Details live in:
 
 ## Commands
 
-Root (Bun 1.4.2; if the local `bun` differs, use `npx bun@1.4.2 install` so `bun.lock` stays text — never commit a `bun.lockb` at the root):
+Root (Bun 1.4.2; if the local `bun` differs, use `npx bun@1.4.2 install` so `bun.lock` stays text — never commit a `bun.lockb`, here or in the Worker):
 
 - `bun run dev` — Next dev server (Turbopack)
 - `bun run check` — Biome for frontend, shared types, scripts, and Worker

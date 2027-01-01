@@ -1,13 +1,15 @@
 version: 2
 updates:
   - package-ecosystem: "bun"
-    directory: "/"
+    directories:
+      - "/"
+      - "/workers/site-api"
     schedule:
       interval: "monthly"
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     commit-message:
       prefix: "[deps]"
       include: "scope"
@@ -26,6 +28,8 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+      # vitest-pool-workers only accepts the vitest versions it was built for.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@cloudflare/vitest-pool-workers"

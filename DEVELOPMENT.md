@@ -2,12 +2,12 @@
 
 ## 環境
 
-- Bun 1.4.2（ルートの `bun.lock` はテキスト形式で、1.2 系では読めない）
+- Bun 1.4.2（`bun.lock` はテキスト形式で、1.2 系では読めない）
 - Node.js 22.23 以上（Worker の `cf` CLI の要件）
 
-Bun を更新するときは、CI（`.github/workflows/ci.yml`）と Cloudflare Pages の環境変数 `BUN_VERSION` を必ず揃える。ローカルの `bun` が別バージョンなら `npx bun@1.4.2 install` で代用できる。古い Bun で `bun install` すると `bun.lockb` が生成されるので、コミットしない。
+Bun を更新するときは、CI（`.github/workflows/ci.yml`）と、Cloudflare Pages・Workers Builds の環境変数 `BUN_VERSION` を必ず揃える。ローカルの `bun` が別バージョンなら `npx bun@1.4.2 install` で代用できる。古い Bun で `bun install` すると `bun.lockb` が生成されるので、コミットしない。
 
-`workers/site-api` はバイナリ形式の `bun.lockb` を使い、Dependabot の対象外になっている（ルートの `bun.lock` だけを `bun` エコシステムで更新する）。
+Dependabot はルートと `workers/site-api` の両方の `bun.lock` を見て、メジャー更新も含めて毎月 PR を出す。
 
 ```sh
 bun install --frozen-lockfile
@@ -49,7 +49,7 @@ Workers Builds の設定（Cloudflare ダッシュボード → Workers → `sit
 | Build command | なし |
 | Deploy command | `npx cf deploy`（ビルドも行う） |
 | Preview command（`main` 以外のブランチ） | `npx cf workers versions create --dry-run`（ビルドと設定の検査だけで、アップロードしない） |
-| 環境変数 | `NODE_VERSION=22`（22.23 以上になること） |
+| 環境変数 | `NODE_VERSION=22`（22.23 以上になること）、`BUN_VERSION=1.4.2` |
 
 `wrangler.jsonc` はもうないので、Deploy command が `npx wrangler deploy` のままだと「The detected framework ("Hono") cannot be automatically configured」で止まり、本番は前のバージョンのまま残る。認証エラーになる場合は `cloudflare.config.ts` に `accountId` を足すか、ビルドの環境変数に `CLOUDFLARE_ACCOUNT_ID` を設定する。CI の成功をマージ条件にするには GitHub の ruleset で必須チェックに指定する（未設定）。
 
