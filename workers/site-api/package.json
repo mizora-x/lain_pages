@@ -18,7 +18,7 @@
     "verify": "bun run typecheck && bun run typecheck:test && bun run test:run"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@cloudflare/vitest-pool-workers": "^0.12.4",
     "@types/node": "^25.6.0",
     "cf": "^1.0.0",
